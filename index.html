@@ -33,28 +33,158 @@
 @media (max-width:700px) { #guia-em-desenvolvimento .dev-grade { grid-template-columns:minmax(0,1fr); } }
 </style>
 
+<style id="contadjus-b122-tela">
+/* B122: apresentação da tela (topo fixo, totais à vista e cores do guia de design).
+   Tudo em @media screen: impressão e PDF não são afetados. Não participa dos cálculos. */
+.so-leitor { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media screen {
+  :root { --navy:#002b66; --teal:#00a8b5; --alturaBarra:56px; --alturaNav:43px; --alturaTopo:99px; --alturaResumo:66px; }
+  body { padding:0 !important; background:#f8fafc !important; }
+  .pagina { max-width:none; margin:0; }
+  main.guia-container { background:transparent; box-shadow:none; border-radius:0; margin:0 auto; padding:16px 24px 24px; max-width:1408px; }
+  .contadjus-rodape { max-width:1408px; margin:0 auto; padding:0 24px 24px; font-size:.8rem; color:#475569; }
+
+  /* Topo */
+  .topo { position:sticky; top:0; z-index:45; background:#fff; border-bottom:1px solid #cbd5e1; }
+  .topo-barra { background:var(--navy); color:#fff; }
+  .topo-barra-dentro { display:flex; align-items:center; gap:20px; min-height:56px; max-width:1408px; margin:0 auto; padding:6px 24px; }
+  .topo-logo { height:36px; width:auto; flex:none; }
+  .topo-caso { min-width:0; flex:1 1 auto; border-left:1px solid rgba(255,255,255,.3); padding-left:20px; line-height:1.3; }
+  .topo-caso strong, .topo-caso span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .topo-caso strong { font-size:.875rem; font-weight:600; }
+  .topo-caso span { font-size:.75rem; color:#c3d3e8; }
+  .topo .acoes-caso-global { margin:0; padding:0; border:0; background:none; flex:none; flex-direction:row; align-items:center; gap:0; }
+  .topo #statusRascunho { color:#c3d3e8 !important; text-align:right; }
+  .topo #statusRascunho[style*="180, 83, 9"] { color:#fcd34d !important; }
+  .topo .acoes-caso-botoes { gap:8px; flex-wrap:nowrap; }
+  .topo .acao-caso { background:transparent; color:#fff; border-color:rgba(255,255,255,.45); font-size:.8rem; padding:.4rem .7rem; white-space:nowrap; }
+  .topo .acao-caso:hover { background:rgba(255,255,255,.14); }
+  .topo .auth-logout-btn { position:static; background:none; box-shadow:none; border-radius:6px; padding:.4rem .5rem; font-size:.8rem; color:#c3d3e8; flex:none; }
+  .topo .auth-logout-btn:hover { color:#fff; background:rgba(255,255,255,.14); }
+  .topo .topo-barra button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+
+  .topo .nav-guia { display:flex; max-width:1408px; margin:0 auto; padding:0 14px; overflow-x:auto; scrollbar-width:thin; }
+  .topo .nav-guia button { flex:none; padding:11px 10px 9px; font-size:.8125rem; font-weight:600; color:#475569; white-space:nowrap; background:none; border:0; border-bottom:3px solid transparent; cursor:pointer; }
+  .topo .nav-guia button:hover { color:var(--navy); border-bottom-color:#94a3b8; }
+  .topo .nav-guia button.ativo { color:var(--navy); border-bottom-color:var(--teal); }
+  .topo .nav-guia button:focus-visible { outline:2px solid var(--teal); outline-offset:-3px; }
+  .topo .nav-guia button[data-guia="conferencia-indices"] { margin-left:auto; }
+
+  /* Botões: principal azul, secundário branco */
+  main button.bg-blue-600, main button.bg-purple-600, .modal-overlay button.bg-blue-600,
+  .cag-btn.cag-btn-primary, .relatorio-btn.relatorio-btn-principal { background:var(--navy) !important; border-color:var(--navy) !important; color:#fff !important; }
+  main button.bg-blue-600:hover, main button.bg-purple-600:hover, .modal-overlay button.bg-blue-600:hover,
+  .cag-btn.cag-btn-primary:hover, .relatorio-btn.relatorio-btn-principal:hover { background:#0a4088 !important; }
+  main button.bg-emerald-600, main button.bg-slate-800, main button.bg-slate-600, main button.bg-indigo-100, .modal-overlay button.bg-orange-500,
+  .relatorio-btn.relatorio-btn-imprimir { background:#fff !important; color:var(--navy) !important; box-shadow:inset 0 0 0 1px #94a3b8 !important; border-color:transparent !important; }
+  main button.bg-emerald-600:hover, main button.bg-slate-800:hover, main button.bg-slate-600:hover, main button.bg-indigo-100:hover, .modal-overlay button.bg-orange-500:hover,
+  .relatorio-btn.relatorio-btn-imprimir:hover { background:#f1f5f9 !important; }
+
+  /* Tabelas: cabeçalho institucional e zebra */
+  .memoria-tabela thead th, #tabelaDiferencas thead th, #containerTabelaDiferencas thead th,
+  #guia-renuncia thead th, #guia-requisitorio thead th { background:var(--navy) !important; color:#fff !important; border-color:var(--navy) !important; }
+  #guia-evolucao-devida .memoria-tabela tbody tr:nth-child(even):not(.row-piso):not(.row-teto),
+  #guia-beneficios-recebidos .memoria-tabela tbody tr:nth-child(even):not(.row-piso):not(.row-teto),
+  #corpoDiferencasAtualizacao tr:nth-child(even) { background:#f1f5f9; }
+
+  /* Faixa de totais das Guias 4 e 5 */
+  .faixa-totais:not(.hidden) { position:sticky; top:var(--alturaTopo); z-index:30; display:flex; flex-wrap:wrap; align-items:center; gap:6px 32px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:9px 16px; margin:0 0 12px; font-variant-numeric:tabular-nums; }
+  .faixa-totais .item { font-size:.75rem; line-height:1.35; color:#475569; }
+  .faixa-totais .item > :last-child { display:block; font-family:inherit; font-size:1rem; font-weight:600; color:#1e293b; }
+  .faixa-totais .item.total { margin-left:auto; text-align:right; border-left:3px solid var(--teal); padding-left:20px; }
+  .faixa-totais .item.total > :last-child { font-size:1.5rem; line-height:1.2; font-weight:700; color:var(--navy); }
+
+  #guia-diferencas .tabela-wrapper { max-height:calc(100vh - var(--alturaTopo) - var(--alturaResumo) - 90px); }
+
+  /* Guia 5 */
+  .g5-parametros { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 16px; }
+  .g5-parametros label { display:block; font-size:.75rem; font-weight:600; color:#475569; margin-bottom:4px; }
+  .g5-parametros input, .g5-parametros select { height:38px; }
+  .g5-parametros .curto { width:128px; }
+  .g5-parametros button { height:38px; }
+  .g5-secundario { background:#fff; color:var(--navy); border:1px solid #94a3b8; border-radius:6px; padding:0 14px; font-size:.875rem; font-weight:600; cursor:pointer; }
+  .g5-secundario:hover { background:#f1f5f9; }
+  .g5-situacao { display:flex; flex-wrap:wrap; gap:2px 20px; margin-top:8px; }
+  #g5Avancados { margin-top:12px; }
+  #blocoEncadeamentos { position:relative; }
+  #containerEncadeamentos:not(.hidden):not(:empty) { display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 14px; background:#fff; border-color:#cbd5e1; padding:10px 14px; margin:12px 0 6px; }
+  #containerEncadeamentos > div { margin:0; font-size:.8125rem; }
+  #containerEncadeamentos > .text-sm { color:var(--navy); }
+  #containerEncadeamentos > .flex > span > span { color:#1e293b; margin-right:0; }
+  #containerEncadeamentos > .flex > span > span:first-child, #containerEncadeamentos > .flex > span > span:nth-child(4) { display:none; }
+  #containerEncadeamentos > .flex { gap:3px 18px; }
+  #containerEncadeamentos > .text-amber-600 { grid-column:1 / -1; font-size:.75rem; color:#92400e; }
+  #blocoEncadeamentos.resumido .fora-do-caso { display:none; }
+  #btnEncadeamentoCompleto { font-size:.8125rem; font-weight:600; color:#00697a; text-decoration:underline; margin:0; cursor:pointer; }
+
+  #containerTabelaDiferencas table { font-variant-numeric:tabular-nums; }
+  #containerTabelaDiferencas thead th { position:sticky; top:0; z-index:20; vertical-align:bottom; text-transform:none; }
+  #containerTabelaDiferencas > div { background:#fff; overflow:auto; max-height:calc(100vh - var(--alturaTopo) - var(--alturaResumo) - 90px); }
+  #corpoDiferencasAtualizacao td { padding-top:6px; padding-bottom:6px; }
+  #corpoDiferencasAtualizacao td[style*="22, 163, 74"], #tabelaDiferencas .diff-positivo { color:#1e293b !important; }
+  #corpoDiferencasAtualizacao td.text-blue-800[style*="22, 163, 74"], #tabelaDiferencas td.diferenca-devida[style*="22, 163, 74"], #tabelaDiferencas td .diff-positivo { color:var(--navy) !important; }
+}
+/* Tela larga: a tabela da Guia 5 rola com a página, com o cabeçalho preso abaixo dos totais. */
+@media screen and (min-width:1240px) {
+  #containerTabelaDiferencas > div { overflow:visible; max-height:none; }
+  #containerTabelaDiferencas thead th { top:calc(var(--alturaTopo) + var(--alturaResumo)); }
+  .faixa-totais:not(.hidden) { border-radius:0 0 8px 8px; }
+}
+@media screen and (max-width:1000px) {
+  .topo { top:calc(-1 * var(--alturaBarra)); }
+  .topo-barra-dentro { flex-wrap:wrap; gap:8px 16px; padding:8px 16px; }
+  .topo-caso { flex:1 1 160px; }
+  .topo .acoes-caso-global { flex:1 1 100%; order:5; flex-wrap:wrap; gap:6px; }
+  .topo #statusRascunho { margin:0 !important; text-align:left; order:2; }
+  .topo .nav-guia { padding:0 6px; }
+  main.guia-container { padding:16px; }
+  .faixa-totais:not(.hidden) { position:static; }
+  .faixa-totais .item.total { margin-left:0; text-align:left; padding-left:12px; }
+  #guia-diferencas .tabela-wrapper, #containerTabelaDiferencas > div { max-height:calc(100vh - var(--alturaNav) - 110px); }
+  #containerEncadeamentos > .flex > span { white-space:normal; flex-wrap:wrap; }
+}
+@media screen and (max-height:560px) { .faixa-totais:not(.hidden) { position:static; } #containerTabelaDiferencas thead th { top:var(--alturaTopo); } }
+</style>
+
+<style id="contadjus-b123-senha">
+/* B123: tela de nova senha. */
+.auth-form[hidden], .auth-forgot[hidden] { display:none; }
+.auth-subtitulo { font-size:1.15rem; font-weight:700; color:#002b66; text-align:center; margin:0; }
+.auth-dica { display:block; margin-top:4px; font-size:.8rem; color:#475569; }
+#authSenhaAlterada .auth-dica { text-align:center; font-size:.9rem; margin:0; }
+#authNovaSenhaEmail { background:#f1f5f9; color:#475569; }
+.auth-form .auth-mostrar { display:flex; align-items:center; gap:8px; font-weight:500; margin:0; cursor:pointer; }
+.auth-form .auth-mostrar input { width:16px; height:16px; padding:0; }
+@media (max-height:900px) { .auth-overlay { overflow-y:auto; } .auth-container { padding-top:24px; padding-bottom:24px; margin:auto; } .auth-logo-image { max-width:240px; } .auth-form { gap:12px; } }
+</style>
+
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen p-4 md:p-8">
 
-    <div class="max-w-7xl mx-auto">
-        <!-- Cabeçalho -->
-        <header class="bg-blue-900 text-white p-6 rounded-t-xl shadow-md flex flex-col md:flex-row justify-between items-center no-print">
-            <div class="flex flex-col md:flex-row items-center gap-4 min-w-0">
-                <img src="assets/contadjus-header.png" alt="ContadJus - Liquidação de Sentenças" class="h-14 w-auto object-contain shrink-0">
-                <div class="hidden md:block h-14 w-px bg-blue-600"></div>
-                <div class="text-center md:text-left">
-                    <h1 class="text-2xl font-bold">Cálculos Judiciais</h1>
-                    <p class="text-blue-200 text-sm mt-1">Previdenciários • Atualização de Valores • Renúncia e Requisitório</p>
+    <div class="pagina">
+        <!-- Topo fixo (B122): caso aberto, ações do caso e guias -->
+        <header class="topo no-print">
+            <div class="topo-barra">
+                <div class="topo-barra-dentro">
+                    <img src="assets/contadjus-header.png" alt="ContadJus - Liquidação de Sentenças" class="topo-logo">
+                    <h1 class="so-leitor">ContadJus, Cálculos Judiciais</h1>
+                    <div class="topo-caso">
+                        <strong id="topoAutor">Autor não informado</strong>
+                        <span id="topoProcesso">Processo não informado</span>
+                    </div>
+            <!-- AÇÕES DO CASO — barra comum a todas as guias -->
+            <div id="acoesCasoGlobal" class="acoes-caso-global no-print">
+                <div class="acoes-caso-botoes">
+                    <button type="button" onclick="exportarCaso()" class="acao-caso acao-exportar">Exportar</button>
+                    <button type="button" onclick="document.getElementById('fileInputCaso').click()" class="acao-caso acao-importar">Importar</button>
+                    <input type="file" id="fileInputCaso" accept=".contadjus,.json,application/json" class="hidden" onchange="importarCaso(event)">
+                    <button type="button" onclick="novoCaso()" class="acao-caso acao-limpar">Novo caso / Limpar</button>
                 </div>
             </div>
-            <div class="mt-4 md:mt-0 bg-blue-800 px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider border border-blue-700">
-                Base RGPS • Atualizada até 2026
+                    <!-- Botão de Logout (aparece quando logado) -->
+                    <button type="button" id="authLogoutBtn" class="auth-logout-btn">Sair</button>
+                </div>
             </div>
-        </header>
-
-        <!-- CORPO PRINCIPAL COM GUIAS -->
-        <main class="bg-white p-6 rounded-b-xl shadow-md mb-8 guia-container">
-
             <!-- Navegação das guias -->
             <nav class="nav-guia no-print" id="navGuias">
                 <button type="button" class="ativo" data-guia="entradas">1. Entradas</button>
@@ -68,18 +198,10 @@
                 <button type="button" data-guia="conferencia-indices">9. Conferência de índices</button>
                 <button type="button" data-guia="em-desenvolvimento">10. Em desenvolvimento</button>
             </nav>
+        </header>
 
-            <!-- AÇÕES DO CASO — barra comum a todas as guias -->
-            <div id="acoesCasoGlobal" class="acoes-caso-global no-print">
-                <span class="acoes-caso-titulo">💾 Ações do Caso</span>
-                <div class="acoes-caso-botoes">
-                    <button type="button" onclick="exportarCaso()" class="acao-caso acao-exportar">Exportar</button>
-                    <button type="button" onclick="document.getElementById('fileInputCaso').click()" class="acao-caso acao-importar">Importar</button>
-                    <input type="file" id="fileInputCaso" accept=".contadjus,.json,application/json" class="hidden" onchange="importarCaso(event)">
-                    <button type="button" onclick="novoCaso()" class="acao-caso acao-limpar">Novo caso / Limpar</button>
-                </div>
-            </div>
-
+        <!-- CORPO PRINCIPAL COM GUIAS -->
+        <main class="bg-white p-6 rounded-b-xl shadow-md mb-8 guia-container">
 
 
             <!-- ============================================================ -->
@@ -415,7 +537,7 @@
 
                     <div>
                         <h3 class="text-md font-bold text-slate-700 mb-3 uppercase tracking-wide">
-                            Memória de Cálculo Completa
+                            Memória da Evolução do Benefício Devido
                             <span class="tooltip-icon" title="Valor Final: valor previdenciário efetivamente devido após aplicação das regras legais.">?</span>
                         </h3>
                         <div class="overflow-x-auto border border-slate-200 rounded-lg" style="max-height: 600px; overflow-y: auto;">
@@ -468,6 +590,15 @@
             <!-- GUIA 4 – DIFERENÇAS                                           -->
             <!-- ============================================================ -->
             <div class="conteudo-guia" id="guia-diferencas">
+                <!-- Totais: sempre à vista -->
+                <div id="resumoDiferencas" class="faixa-totais hidden">
+                    <div class="item"><span>Total Devido</span><span id="totalDevido">R$ 0,00</span></div>
+                    <div class="item"><span>Total Recebido</span><span id="totalRecebido">R$ 0,00</span></div>
+                    <div class="item"><span>Competências</span><span id="qtdCompetencias">0</span></div>
+                    <div class="item"><span>Células Editadas</span><span id="qtdEditadas">0</span></div>
+                    <div class="item total"><span>Diferença Total</span><span id="diferencaTotal">R$ 0,00</span></div>
+                </div>
+
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
                     <div>
                         <span class="text-sm font-bold text-slate-700">Modo de Compensação:</span>
@@ -541,15 +672,6 @@
                     <p class="cag-footnote">O <strong>Total Devido</strong> é automático e não pode ser editado. A composição será consolidada por competência para a etapa de atualização.</p>
                 </div>
 
-                <!-- Resumo -->
-                <div id="resumoDiferencas" class="grid grid-cols-2 md:grid-cols-5 gap-3 bg-slate-50 p-3 rounded border border-slate-200 text-sm mb-4 hidden">
-                    <div><span class="text-xs text-slate-500">Total Devido</span><br><span id="totalDevido" class="font-bold">R$ 0,00</span></div>
-                    <div><span class="text-xs text-slate-500">Total Recebido</span><br><span id="totalRecebido" class="font-bold">R$ 0,00</span></div>
-                    <div><span class="text-xs text-slate-500">Diferença Total</span><br><span id="diferencaTotal" class="font-bold">R$ 0,00</span></div>
-                    <div><span class="text-xs text-slate-500">Competências</span><br><span id="qtdCompetencias" class="font-bold">0</span></div>
-                    <div><span class="text-xs text-slate-500">Células Editadas</span><br><span id="qtdEditadas" class="font-bold">0</span></div>
-                </div>
-
                 <!-- BLOCO COMPETÊNCIAS MODIFICADAS (Central de Alterações) -->
                 <div id="blocoCompetenciasModificadas" class="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-lg hidden">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -594,29 +716,19 @@
                 <input type="hidden" id="criterioCorrecao" value="">
                 <input type="hidden" id="criterioJuros" value="">
 
-                <!-- 1. Datas de Referência -->
-                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
-                    <h4 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">📅 Datas de Referência</h4>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Data de Atualização</label>
-                            <input type="text" id="dataAtualizacao2" placeholder="MM/AAAA" oninput="aplicarMascaraData(this, true)" maxlength="7" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Início dos Juros</label>
-                            <input type="text" id="inicioJuros2" placeholder="MM/AAAA" oninput="aplicarMascaraData(this, true)" maxlength="7" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-                        </div>
-                    </div>
-                    <div class="mt-4">
-                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Observações</label>
-                        <textarea id="obsAtualizacao" rows="2" placeholder="Observações sobre a atualização..." class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"></textarea>
-                    </div>
+                <!-- 1. Totais: sempre à vista -->
+                <div id="resumoAtualizacao" class="faixa-totais hidden">
+                    <div class="item"><span>Total original</span><strong id="totalOriginalAtualizacao">R$ 0,00</strong></div>
+                    <div class="item"><span>Total corrigido</span><strong id="totalCorrigidoAtualizacao">R$ 0,00</strong></div>
+                    <div class="item"><span>Juros de mora</span><strong id="totalJurosAtualizacao">R$ 0,00</strong></div>
+                    <div class="item"><span>SELIC</span><strong id="totalSelicAtualizacao">R$ 0,00</strong></div>
+                    <div class="item total"><span>Total geral atualizado</span><strong id="totalGeralAtualizacao">R$ 0,00</strong></div>
                 </div>
 
-                <!-- 2. Correção e Juros Predefinidos (Combobox Principal) -->
-                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 mt-4">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <span class="text-sm font-bold text-slate-700">📚 Correção e Juros Predefinidos</span>
+                <!-- 2. Parâmetros principais -->
+                <div class="g5-parametros">
+                    <div>
+                        <label for="modeloSelect">Critério de correção e juros</label>
                         <select id="modeloSelect" class="px-3 py-1.5 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="">-- Selecione --</option>
                             <optgroup label="2026">
@@ -629,99 +741,77 @@
                                 <option value="MC-ACOES-GERAL-2022" class="preset-2022">MC-ACOES-GERAL-2022</option>
                             </optgroup>
                         </select>
-                        <div class="contadjus-indices-ticker" aria-label="Últimos índices disponíveis na base local">
+                    </div>
+                    <div>
+                        <label for="dataAtualizacao2">Data de atualização</label>
+                        <input type="text" id="dataAtualizacao2" placeholder="MM/AAAA" oninput="aplicarMascaraData(this, true)" maxlength="7" class="curto px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    </div>
+                    <div>
+                        <label for="inicioJuros2">Início dos juros</label>
+                        <input type="text" id="inicioJuros2" placeholder="MM/AAAA" oninput="aplicarMascaraData(this, true)" maxlength="7" class="curto px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    </div>
+                    <button type="button" id="btnCalcularAtualizacao" class="px-4 py-1.5 bg-blue-600 text-white rounded-md text-sm font-semibold transition whitespace-nowrap">Calcular Atualização</button>
+                    <button type="button" id="btnG5Avancados" class="g5-secundario" aria-expanded="false" aria-controls="g5Avancados">Parâmetros avançados<span id="g5TemObservacao" class="hidden"> (há observações)</span></button>
+                </div>
+                <div class="g5-situacao" role="status">
+                    <span id="statusDiferencas" class="text-sm text-slate-600">Diferenças sincronizadas automaticamente com a Guia 4.</span>
+                    <span id="statusAtualizacao" class="text-sm text-slate-500">Aguardando diferenças e parâmetros de correção.</span>
+                </div>
+
+                <!-- 3. Parâmetros avançados: observações, últimos índices e arquivos -->
+                <div id="g5Avancados" class="hidden">
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <label for="obsAtualizacao" class="block text-xs font-bold text-slate-600 mb-1">Observações</label>
+                        <textarea id="obsAtualizacao" rows="2" placeholder="Observações sobre a atualização..." class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"></textarea>
+                        <div class="mt-3">
+                            <div class="contadjus-indices-ticker" aria-label="Últimos índices disponíveis na base local">
                             <div class="contadjus-indices-ticker-viewport">
                                 <div class="contadjus-indices-ticker-track">
                                     <span>Carregando últimos índices disponíveis...</span>
                                 </div>
                             </div>
                         </div>
+                        </div>
                     </div>
-                </div>
+                    <!-- 3. Parâmetros Avançados de Correção (Accordion) -->
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200 mt-4 accordion-container">
+                        <div class="flex items-center justify-between cursor-pointer p-2 accordion-toggle" data-target="correcaoContent">
+                            <h4 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Parâmetros Avançados de Correção</h4>
+                            <span class="accordion-icon text-lg font-bold">[+]</span>
+                        </div>
+                        <div id="correcaoContent" class="accordion-content hidden p-2">
+                            <div class="flex flex-col md:flex-row md:items-start gap-3">
+                                <button type="button" id="btnCarregarCorrecao" class="w-full md:w-56 shrink-0 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm font-semibold shadow transition">
+                                    Carregar Parâmetros de Correção
+                                </button>
+                                <input type="file" id="fileInputCorrecao" accept=".corr,.json,application/json" class="hidden">
+                                <div id="statusCorrecao" class="flex-1 min-w-0 text-sm text-slate-500">Nenhum arquivo carregado.</div>
+                            </div>
+                        </div>
+                    </div>
 
-                <!-- 3. Parâmetros Avançados de Correção (Accordion) -->
-                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200 mt-4 accordion-container">
-                    <div class="flex items-center justify-between cursor-pointer p-2 accordion-toggle" data-target="correcaoContent">
-                        <h4 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Parâmetros Avançados de Correção</h4>
-                        <span class="accordion-icon text-lg font-bold">[+]</span>
-                    </div>
-                    <div id="correcaoContent" class="accordion-content hidden p-2">
-                        <div class="flex flex-col md:flex-row md:items-start gap-3">
-                            <button type="button" id="btnCarregarCorrecao" class="w-full md:w-56 shrink-0 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm font-semibold shadow transition">
-                                Carregar Parâmetros de Correção
-                            </button>
-                            <input type="file" id="fileInputCorrecao" accept=".corr,.json,application/json" class="hidden">
-                            <div id="statusCorrecao" class="flex-1 min-w-0 text-sm text-slate-500">Nenhum arquivo carregado.</div>
+                    <!-- 4. Parâmetros Avançados de Juros e SELIC (Accordion) -->
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200 mt-4 accordion-container">
+                        <div class="flex items-center justify-between cursor-pointer p-2 accordion-toggle" data-target="jurosContent">
+                            <h4 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Parâmetros Avançados de Juros e SELIC</h4>
+                            <span class="accordion-icon text-lg font-bold">[+]</span>
+                        </div>
+                        <div id="jurosContent" class="accordion-content hidden p-2">
+                            <div class="flex flex-col md:flex-row md:items-start gap-3">
+                                <button type="button" id="btnCarregarJurosSelic" class="w-full md:w-56 shrink-0 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm font-semibold shadow transition">
+                                    Carregar Parâmetros de Juros e SELIC
+                                </button>
+                                <input type="file" id="fileInputJurosSelic" accept=".jur,.json,application/json" class="hidden">
+                                <div id="statusJurosSelic" class="flex-1 min-w-0 text-sm text-slate-500">Nenhum arquivo carregado.</div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 4. Parâmetros Avançados de Juros e SELIC (Accordion) -->
-                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200 mt-4 accordion-container">
-                    <div class="flex items-center justify-between cursor-pointer p-2 accordion-toggle" data-target="jurosContent">
-                        <h4 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Parâmetros Avançados de Juros e SELIC</h4>
-                        <span class="accordion-icon text-lg font-bold">[+]</span>
-                    </div>
-                    <div id="jurosContent" class="accordion-content hidden p-2">
-                        <div class="flex flex-col md:flex-row md:items-start gap-3">
-                            <button type="button" id="btnCarregarJurosSelic" class="w-full md:w-56 shrink-0 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm font-semibold shadow transition">
-                                Carregar Parâmetros de Juros e SELIC
-                            </button>
-                            <input type="file" id="fileInputJurosSelic" accept=".jur,.json,application/json" class="hidden">
-                            <div id="statusJurosSelic" class="flex-1 min-w-0 text-sm text-slate-500">Nenhum arquivo carregado.</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 5. Diferenças da Guia 4 e Cálculo — apresentação compacta -->
-                <div class="bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 mt-3">
-                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-                        <h4 class="text-sm font-bold text-slate-700 uppercase tracking-wider whitespace-nowrap">
-                            📊 Diferenças da Guia 4
-                        </h4>
-
-                        <span id="statusDiferencas" class="text-sm text-slate-600">
-                            Diferenças sincronizadas automaticamente com a Guia 4.
-                        </span>
-
-                        <button type="button" id="btnCalcularAtualizacao"
-                                class="px-4 py-1.5 bg-purple-600 text-white rounded-md hover:bg-purple-700 text-sm font-semibold shadow transition whitespace-nowrap">
-                            Calcular Atualização
-                        </button>
-
-                        <span id="statusAtualizacao" class="text-sm text-slate-500">
-                            Aguardando diferenças e parâmetros de correção.
-                        </span>
-                    </div>
-                </div>
-
-                <!-- 6. Encadeamentos (Legenda da Tabela - Posição Fixa) -->
-                <div id="containerEncadeamentos" class="mt-3"></div>
-
-                <!-- 7. Resumo da Atualização — apresentado antes da tabela para conferência rápida -->
-                <div id="resumoAtualizacao" class="mt-3 bg-purple-50 border border-purple-200 rounded-lg p-2.5 text-sm hidden">
-                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2 items-stretch">
-                        <div class="px-2 py-1.5 border-r border-purple-100">
-                            <div class="text-xs text-slate-600">Total original</div>
-                            <strong id="totalOriginalAtualizacao" class="font-mono">R$ 0,00</strong>
-                        </div>
-                        <div class="px-2 py-1.5 border-r border-purple-100">
-                            <div class="text-xs text-slate-600">Total corrigido</div>
-                            <strong id="totalCorrigidoAtualizacao" class="font-mono">R$ 0,00</strong>
-                        </div>
-                        <div class="px-2 py-1.5 border-r border-purple-100">
-                            <div class="text-xs text-slate-600">Juros de mora</div>
-                            <strong id="totalJurosAtualizacao" class="font-mono">R$ 0,00</strong>
-                        </div>
-                        <div class="px-2 py-1.5 border-r border-purple-100">
-                            <div class="text-xs text-slate-600">SELIC</div>
-                            <strong id="totalSelicAtualizacao" class="font-mono">R$ 0,00</strong>
-                        </div>
-                        <div class="px-2 py-1.5 bg-purple-100/60 rounded-md">
-                            <div class="text-xs text-purple-800 font-semibold">Total geral atualizado</div>
-                            <strong id="totalGeralAtualizacao" class="font-mono text-purple-800 text-base">Total Geral Atualizado: R$ 0,00</strong>
-                        </div>
-                    </div>
+                <!-- 4. Encadeamentos -->
+                <div id="blocoEncadeamentos" class="resumido">
+                    <div id="containerEncadeamentos" class="mt-3"></div>
+                    <button type="button" id="btnEncadeamentoCompleto" class="hidden">Ver encadeamento completo</button>
                 </div>
 
                 <!-- 8. Tabela de Resultados -->
@@ -1336,7 +1426,7 @@
                         </label>
                         <label class="relatorio-opcao" data-relatorio-option="requisitorio">
                             <input type="checkbox" id="relatorioSelecionarRequisitorio" value="requisitorio" checked>
-                            <span><strong>7. Requisitório</strong><small>Resultado da formação da demanda e da renúncia</small></span>
+                            <span><strong>7. Requisitório</strong><small>Valores da RPV, do precatório e dos honorários</small></span>
                         </label>
                         <label class="relatorio-opcao" data-relatorio-option="relatorios">
                             <input type="checkbox" id="relatorioSelecionarRelatorios" value="relatorios" checked>
@@ -1431,6 +1521,10 @@
                         <a class="dev-link" href="https://rmi-lei821.contadjus.com.br/" target="_blank" rel="noopener noreferrer">
                             <strong>Cálculo de RMI pela Lei 8.213</strong>
                             <span>rmi-lei821.contadjus.com.br ↗</span>
+                        </a>
+                        <a class="dev-link" href="http://rmi-lei9876.contadjus.com.br/" target="_blank" rel="noopener noreferrer">
+                            <strong>Cálculo de RMI pela Lei 9.876</strong>
+                            <span>rmi-lei9876.contadjus.com.br ↗</span>
                         </a>
                     </div>
                 </section>
@@ -1694,7 +1788,7 @@ Competência	Principal	Desconto
                 <p>Plataforma de Cálculos Judiciais</p>
             </div>
 
-            <div id="authError" class="auth-error"></div>
+            <div id="authError" class="auth-error" role="alert"></div>
 
             <form id="authForm" class="auth-form" autocomplete="off">
                 <div>
@@ -1714,11 +1808,32 @@ Competência	Principal	Desconto
             <div class="auth-forgot">
                 <a href="#" id="authForgotLink">Esqueci minha senha</a>
             </div>
+
+            <!-- Nova senha (B123): aparece para quem chega pelo link do e-mail -->
+            <form id="authNovaSenhaForm" class="auth-form" hidden>
+                <h2 class="auth-subtitulo">Crie sua nova senha</h2>
+                <input type="email" id="authNovaSenhaEmail" autocomplete="username" readonly aria-label="E-mail da conta">
+                <div>
+                    <label for="authNovaSenha">Nova senha</label>
+                    <input type="password" id="authNovaSenha" autocomplete="new-password" aria-describedby="authNovaSenhaDica" required>
+                    <small id="authNovaSenhaDica" class="auth-dica">Pelo menos 6 caracteres.</small>
+                </div>
+                <div>
+                    <label for="authConfirmarSenha">Repita a nova senha</label>
+                    <input type="password" id="authConfirmarSenha" autocomplete="new-password" required>
+                </div>
+                <label class="auth-mostrar"><input type="checkbox" id="authMostrarSenha"> Mostrar senha</label>
+                <button type="submit" id="authNovaSenhaBtn" class="auth-btn">Salvar nova senha</button>
+                <div class="auth-forgot"><a href="#" id="authCancelarNovaSenha">Cancelar e voltar ao login</a></div>
+            </form>
+            <div id="authSenhaAlterada" class="auth-form" role="status" hidden>
+                <h2 class="auth-subtitulo">Senha alterada</h2>
+                <p class="auth-dica">Use a senha nova nos próximos acessos.</p>
+                <button type="button" id="authEntrarBtn" class="auth-btn">Entrar no ContadJus</button>
+            </div>
         </div>
     </div>
 
-    <!-- Botão de Logout (aparece quando logado) -->
-    <button id="authLogoutBtn" class="auth-logout-btn">Sair</button>
 
     <!-- ============================================================ -->
     <!-- SCRIPTS                                                        -->
@@ -1732,17 +1847,126 @@ Competência	Principal	Desconto
     <script src="js/beneficios-recebidos.js"></script>
     <script src="js/diferencas.js"></script>
     <script src="js/composicao-acoes-gerais.js"></script>
-    <script src="js/json.js?v=b114"></script>
+    <script src="js/json.js?v=b124"></script>
     <script src="js/relatorios.js?v=b114"></script>
     <script src="js/admin-encadeamentos.js"></script>
     <script src="js/requisitorio.js"></script>
     <script src="js/app.js"></script>
     <script src="js/conferencia-indices.js?v=b121"></script>
     
+    <!-- Lê o retorno do e-mail de senha antes que o Supabase limpe o endereço (B123) -->
+    <script>
+        window.contadjusLinkDoEmail = (function () {
+            const p = new URLSearchParams(location.hash.slice(1));
+            return { recuperacao: p.get('type') === 'recovery' && p.has('access_token'), erro: p.has('error') || p.has('error_code') };
+        })();
+        if (window.contadjusLinkDoEmail.erro) history.replaceState(null, '', location.pathname + location.search);
+    </script>
     <!-- Supabase CDN e scripts de autenticação -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js"></script>
-    <script src="js/auth.js"></script>
+    <script src="js/auth.js?v=b123"></script>
+
+    <script>
+// B122: somente apresentação. Lê a tela para mostrar o caso no topo, medir as
+// alturas das faixas fixas e resumir o encadeamento. Não altera campos nem cálculos.
+(function () {
+    const porId = id => document.getElementById(id);
+    const raiz = document.documentElement;
+
+    // Autor e processo no topo. Importar, limpar e recuperar rascunho preenchem os
+    // campos sem disparar evento, por isso a leitura é periódica.
+    function mostrarCaso() {
+        const autor = porId('autor').value.trim() || 'Autor não informado';
+        const processo = porId('processo').value.trim() || 'Processo não informado';
+        if (porId('topoAutor').textContent !== autor) porId('topoAutor').textContent = autor;
+        if (porId('topoProcesso').textContent !== processo) porId('topoProcesso').textContent = processo;
+        const temObs = porId('obsAtualizacao').value.trim() !== '';
+        porId('g5TemObservacao').classList.toggle('hidden', !temObs);
+    }
+    mostrarCaso();
+    setInterval(mostrarCaso, 700);
+
+    // Alturas reais das faixas fixas.
+    const barra = document.querySelector('.topo-barra');
+    const nav = porId('navGuias');
+    const faixas = Array.from(document.querySelectorAll('.faixa-totais'));
+    function medir() {
+        const estreita = window.matchMedia('(max-width:1000px)').matches;
+        const alturaNav = nav.offsetHeight + 1;
+        raiz.style.setProperty('--alturaBarra', barra.offsetHeight + 'px');
+        raiz.style.setProperty('--alturaNav', alturaNav + 'px');
+        raiz.style.setProperty('--alturaTopo', (estreita ? alturaNav : barra.offsetHeight + alturaNav) + 'px');
+        const visivel = faixas.find(f => f.offsetHeight > 0);
+        raiz.style.setProperty('--alturaResumo', (visivel ? visivel.offsetHeight : 0) + 'px');
+    }
+    const medidor = new ResizeObserver(medir);
+    [barra, nav, ...faixas].forEach(el => medidor.observe(el));
+    window.addEventListener('resize', medir);
+    medir();
+
+    // Em tela estreita, mantém a guia ativa visível no menu.
+    new MutationObserver(() => {
+        const ativo = nav.querySelector('button.ativo');
+        if (ativo && nav.scrollWidth > nav.clientWidth) {
+            nav.scrollLeft = ativo.offsetLeft - nav.offsetLeft - (nav.clientWidth - ativo.offsetWidth) / 2;
+        }
+    }).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
+
+    // O rótulo já diz "Total geral atualizado": mostra só o valor.
+    const total = porId('totalGeralAtualizacao');
+    const limparTotal = () => {
+        const valor = total.textContent.replace(/^Total Geral Atualizado:\s*/, '');
+        if (valor !== total.textContent) total.textContent = valor;
+    };
+    limparTotal();
+    new MutationObserver(limparTotal).observe(total, { childList: true, characterData: true, subtree: true });
+
+    // Parâmetros avançados da Guia 5.
+    const btnAvancados = porId('btnG5Avancados');
+    btnAvancados.addEventListener('click', () => {
+        const fechado = porId('g5Avancados').classList.toggle('hidden');
+        btnAvancados.setAttribute('aria-expanded', String(!fechado));
+    });
+
+    // Encadeamento: por padrão, só os períodos que alcançam as competências do caso.
+    const bloco = porId('blocoEncadeamentos');
+    const encadeamentos = porId('containerEncadeamentos');
+    const corpo = porId('corpoDiferencasAtualizacao');
+    const btnCompleto = porId('btnEncadeamentoCompleto');
+    const numero = texto => {
+        const m = /(\d{2})\/(\d{4})/.exec(texto || '');
+        return m ? Number(m[2]) * 12 + Number(m[1]) : null;
+    };
+    function resumirEncadeamento() {
+        const primeira = numero(corpo.querySelector('td')?.textContent);
+        let ocultos = 0;
+        encadeamentos.querySelectorAll(':scope > .text-sm').forEach(t => {
+            const curto = t.textContent.replace(/^.*Encadeamento\s+(.+?):?\s*$/, '$1');
+            if (curto !== t.textContent) t.textContent = curto;
+        });
+        encadeamentos.querySelectorAll(':scope > .flex > span').forEach(s => {
+            const fim = /\sa\s+(\d{2}\/\d{4})/.exec(s.textContent);
+            const fora = primeira !== null && !!fim && numero(fim[1]) < primeira;
+            s.classList.toggle('fora-do-caso', fora);
+            if (fora) ocultos++;
+        });
+        btnCompleto.classList.toggle('hidden', !ocultos || encadeamentos.classList.contains('hidden'));
+    }
+    let agendado = false;
+    const agendar = () => {
+        if (agendado) return;
+        agendado = true;
+        requestAnimationFrame(() => { agendado = false; resumirEncadeamento(); });
+    };
+    new MutationObserver(agendar).observe(encadeamentos, { childList: true, attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(agendar).observe(corpo, { childList: true });
+    btnCompleto.addEventListener('click', () => {
+        const resumido = bloco.classList.toggle('resumido');
+        btnCompleto.textContent = resumido ? 'Ver encadeamento completo' : 'Ver só os períodos do caso';
+    });
+})();
+    </script>
 
 </body>
 </html>

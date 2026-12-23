@@ -603,8 +603,12 @@ function importarCaso(event) {
                 alert('Versão do arquivo não suportada. Versões aceitas: 3.1, 3.2, 3.3 ou 3.4');
                 return;
             }
+            if (!dados.entradas || typeof dados.entradas !== 'object') {
+                alert('O arquivo está incompleto: não traz os dados do caso. O caso aberto não foi alterado.');
+                return;
+            }
 
-            aplicarDadosCaso(dados);
+            substituirCasoAberto(dados);
 
             alert('Dados do caso importados com sucesso!');
         } catch (error) {
@@ -615,57 +619,125 @@ function importarCaso(event) {
     event.target.value = '';
 }
 
+// Limpa o caso aberto antes de carregar o importado, para nada do anterior
+// se misturar. Se o arquivo falhar no meio do caminho, devolve o caso aberto.
+function substituirCasoAberto(dados) {
+    const guia = document.querySelector('.nav-guia button.ativo')?.dataset.guia || 'entradas';
+    const casoAberto = window.contadjusGuardarCaso();
+    try {
+        limparCaso();
+        aplicarDadosCaso(dados);
+        ativarGuia(guia);
+    } catch (erro) {
+        limparCaso();
+        window.contadjusReporCaso(casoAberto);
+        throw new Error(erro.message + '. O caso que estava aberto foi mantido.');
+    }
+}
+
 // =====================================================================
 // NOVO CASO
 // =====================================================================
 
+// "Novo caso / Limpar" devolve o sistema ao estado de quando a página abre.
+// Em vez de limpar campo por campo, guarda a tela original no carregamento
+// (antes de qualquer preenchimento) e a repõe. Não contém regra de cálculo.
+// Ficam de fora a Guia 9, que é consulta e não pertence ao caso, e os blocos
+// montados por função própria (Guia 3 e composição da Guia 4).
+var telaOriginal = null;
+
+function pertenceAoCaso(el) {
+    return !el.closest('#guia-conferencia-indices, #containerBeneficiosRecebidos, #composicaoAcoesGerais') ||
+        !!el.closest('#cagTermoInicialPainel');
+}
+
+function guardarTelaOriginal() {
+    const raizes = 'main, .modal-overlay';
+    const elementos = Array.from(document.querySelectorAll(raizes))
+        .flatMap(raiz => [raiz, ...raiz.querySelectorAll('[id], thead, #cagTermoInicialPainel *')])
+        .filter(pertenceAoCaso);
+    telaOriginal = {
+        elementos: elementos.map(el => ({
+            el,
+            atributos: Array.from(el.attributes, a => [a.name, a.value]),
+            // Só o conteúdo de quem não abriga outros elementos controlados.
+            html: el.matches('input, select, textarea') || el.querySelector('[id], input, select, textarea, button')
+                ? null : el.innerHTML
+        })),
+        requisitorio: JSON.stringify(window.estadoRequisitorio),
+        formacaoDemanda: JSON.stringify(window.parametrosFormacaoDemanda)
+    };
+}
+document.addEventListener('DOMContentLoaded', guardarTelaOriginal);
+
+function reporTelaOriginal() {
+    telaOriginal.elementos.forEach(({ el, atributos, html }) => {
+        const nomes = atributos.map(a => a[0]);
+        Array.from(el.attributes).forEach(a => {
+            // As marcas data-* dizem que o campo já tem o seu evento; não são dados do caso.
+            if (!nomes.includes(a.name) && !a.name.startsWith('data-')) el.removeAttribute(a.name);
+        });
+        atributos.forEach(([nome, valor]) => {
+            if (el.getAttribute(nome) !== valor) el.setAttribute(nome, valor);
+        });
+        if (html !== null) el.innerHTML = html;
+    });
+    document.querySelectorAll('main input, main select, main textarea, .modal-overlay input, .modal-overlay textarea').forEach(el => {
+        if (!pertenceAoCaso(el)) return;
+        if (el.type === 'checkbox' || el.type === 'radio') el.checked = el.defaultChecked;
+        else if (el.tagName === 'SELECT') {
+            const padrao = Array.from(el.options).findIndex(o => o.defaultSelected);
+            el.selectedIndex = Math.max(0, padrao);
+        } else el.value = el.type === 'file' ? '' : el.defaultValue;
+    });
+}
+
 function novoCaso() {
-    if (confirm('Limpar todos os dados do caso atual?')) {
-        limparFormulario();
-        restaurarBeneficiosRecebidos([]);
-        dadosDiferencas.modoCompensacao = 'limite';
-        dadosDiferencas.celulasEditadas = {};
-        dadosDiferencas.justificativas = {};
-        if (window.contadjusAcoesGerais) {
-            window.contadjusAcoesGerais.definirDados({
-                colunas: [{ id: 'valor-1', nome: 'Valor', tipo: 'credito' }],
-                linhas: [{ competencia: '', valores: { 'valor-1': '' } }]
-            });
-        }
-        document.querySelector('input[name="modoCompensacao"][value="limite"]').checked = true;
-        const cbAbono = document.getElementById('possuiAbonoDevido');
-        if (cbAbono) cbAbono.checked = true;
-        const cbSM = document.getElementById('baseadoSalarioMinimoDevido');
-        if (cbSM) cbSM.checked = false;
-        const cbIncluir13 = document.getElementById('incluir13FinalAberto');
-        if (cbIncluir13) cbIncluir13.checked = false;
+    if (!confirm('Limpar todos os dados do caso atual?')) return;
+    limparCaso();
+    ativarGuia('entradas');
+    window.scrollTo(0, 0);
+    window.contadjusDescartarRascunho();
+}
 
-        // Limpeza dos parâmetros globais
-        window.parametrosCorrecaoAtual = null;
-        window.parametrosJurosAtual = null;
-        window.parametrosSelicAtual = null;
+// Usado por novoCaso() e pela importação. Não mexe no rascunho gravado.
+function limparCaso() {
+    clearTimeout(recalculoGlobalTimer);
 
-        // Limpeza dos status com classes flexíveis
-        const statusCorrecao = document.getElementById('statusCorrecao');
-        if (statusCorrecao) {
-            statusCorrecao.innerHTML = '';
-            statusCorrecao.className = 'flex-1 min-w-0 text-sm p-3 rounded-md bg-slate-100 text-slate-600';
-            const p = document.createElement('p');
-            p.textContent = 'Nenhum arquivo carregado.';
-            statusCorrecao.appendChild(p);
-        }
+    // Dados e resultados guardados em memória.
+    [
+        'memoriaEvolucaoDevida', 'diferencasAtualizacaoAtual', 'resultadosAtualizacao',
+        'parametrosCorrecaoAtual', 'parametrosJurosAtual', 'parametrosSelicAtual',
+        'resultadosAjuizamentoAtualizacao', 'resultadoAjuizamento',
+        'resultadoAtualizacaoRenuncia', 'ultimoDetalhamentoAteSentenca'
+    ].forEach(nome => { window[nome] = null; });
+    window.estadoRequisitorio = JSON.parse(telaOriginal.requisitorio);
+    window.parametrosFormacaoDemanda = JSON.parse(telaOriginal.formacaoDemanda);
+    dadosDiferencas.modoCompensacao = 'limite';
+    dadosDiferencas.celulasEditadas = {};
+    dadosDiferencas.justificativas = {};
+    competenciaModalAtual = null;
+    termoInicialManual = false;
+    estadoTermoInicial.valor = '';
+    estadoTermoInicial.manual = false;
+    estadoTermoInicial.origem = 'automatico';
 
-        const statusJurosSelic = document.getElementById('statusJurosSelic');
-        if (statusJurosSelic) {
-            statusJurosSelic.innerHTML = '';
-            statusJurosSelic.className = 'flex-1 min-w-0 text-sm p-3 rounded-md bg-slate-100 text-slate-600';
-            const p = document.createElement('p');
-            p.textContent = 'Nenhum arquivo carregado.';
-            statusJurosSelic.appendChild(p);
-        }
+    reporTelaOriginal();
+    // Aviso que a Guia 6 cria durante o cálculo.
+    document.getElementById('notaDataBaseRenuncia')?.remove();
 
-        window.contadjusDescartarRascunho();
-    }
+    // Mesmos preparativos feitos quando a página abre.
+    limparFormulario();
+    restaurarBeneficiosRecebidos([]);
+    window.contadjusAcoesGerais.definirDados({
+        colunas: [{ id: 'valor-1', nome: 'Valor', tipo: 'credito' }],
+        linhas: [{ competencia: '', valores: { 'valor-1': '' } }]
+    });
+    onTipoAcaoChange();
+    guia6SincronizarDataAjuizamento(document.getElementById('dataAjuizamento'));
+    guia6AtualizarEstadoAcordo();
+    document.getElementById('houveMajoracaoSucumbencia').dispatchEvent(new Event('change'));
+    clearTimeout(recalculoGlobalTimer);
 }
 
 // =====================================================================
@@ -862,6 +934,11 @@ function novoCaso() {
         ativarGuia(tela.guia || 'entradas');
         refazerResultados(tela);
     }
+
+    // Usados pela importação, para devolver o caso aberto se o arquivo falhar.
+    window.contadjusGuardarCaso = () =>
+        JSON.parse(JSON.stringify({ dados: coletarDadosCaso(), tela: coletarTela() }));
+    window.contadjusReporCaso = restaurarRascunho;
 
     // Os resultados não são lidos do rascunho: são refeitos pelas mesmas
     // funções que a tela já usa.
