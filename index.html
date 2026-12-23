@@ -21,7 +21,7 @@
 </style>
 
 <style id="contadjus-b115-guia9">
-/* B115: Guia 9, somente links externos. Não participa dos cálculos nem do relatório. */
+/* Guia 10 (B115), somente links externos. Não participa dos cálculos nem do relatório. */
 #guia-em-desenvolvimento .dev-grupo { margin-top:1.5rem; }
 #guia-em-desenvolvimento .dev-grupo h3 { font-size:.95rem; font-weight:700; color:#1e3a8a; margin:0 0 .75rem; }
 #guia-em-desenvolvimento .dev-grade { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
@@ -65,7 +65,8 @@
                 <button type="button" data-guia="renuncia">6. Renúncia</button>
                 <button type="button" data-guia="requisitorio">7. Requisitório</button>
                 <button type="button" data-guia="relatorios">8. Relatórios</button>
-                <button type="button" data-guia="em-desenvolvimento">9. Em desenvolvimento</button>
+                <button type="button" data-guia="conferencia-indices">9. Conferência de índices</button>
+                <button type="button" data-guia="em-desenvolvimento">10. Em desenvolvimento</button>
             </nav>
 
             <!-- AÇÕES DO CASO — barra comum a todas as guias -->
@@ -1389,7 +1390,14 @@
             </div>
 
             <!-- ============================================================ -->
-            <!-- GUIA 9 – EM DESENVOLVIMENTO (links externos)                  -->
+            <!-- GUIA 9 – CONFERÊNCIA DE ÍNDICES (js/conferencia-indices.js)   -->
+            <!-- ============================================================ -->
+            <div class="conteudo-guia no-print" id="guia-conferencia-indices">
+                <p class="text-sm text-slate-500">Esta guia precisa do arquivo js/conferencia-indices.js, que não foi carregado. Confira se ele foi publicado.</p>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- GUIA 10 – EM DESENVOLVIMENTO (links externos)                 -->
             <!-- ============================================================ -->
             <div class="conteudo-guia no-print" id="guia-em-desenvolvimento">
                 <h2 class="text-lg font-bold text-slate-800">🚧 Em desenvolvimento</h2>
@@ -1729,6 +1737,7 @@ Competência	Principal	Desconto
     <script src="js/admin-encadeamentos.js"></script>
     <script src="js/requisitorio.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/conferencia-indices.js?v=b120"></script>
     
     <!-- Supabase CDN e scripts de autenticação -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
