@@ -460,7 +460,6 @@ const RP_CSS = `
     --rp-fundo: #faf8f6;
     --rp-zebra: #f7f4f2;
 }
-<<<<<<< HEAD
 .rp-doc.rp-cinza {
     --rp-cor: #262626;
     --rp-destaque: #a3a3a3;
@@ -471,8 +470,6 @@ const RP_CSS = `
     --rp-fundo: #fafafa;
     --rp-zebra: #f7f7f7;
 }
-=======
->>>>>>> 2b8913b7f565767c2dd41a9764e5af5327cbb151
 .rp-doc *, .rp-doc *::before { box-sizing: border-box; }
 
 /* Prévia na tela */
@@ -611,7 +608,6 @@ const RP_CSS = `
     .rp-doc .rp-total-item:first-child { border-top: 0; }
 }
 
-<<<<<<< HEAD
 /* Modelo Cinza: sem logo e sem áreas escuras; o destaque vem do peso do texto. */
 .rp-doc.rp-cinza .rp-titulo-area { text-align: left; margin-left: 0; }
 .rp-doc.rp-cinza .rp-resumo .rp-destaque { background: #e8e8e8; border-color: #a3a3a3; color: #262626; }
@@ -621,8 +617,6 @@ const RP_CSS = `
 .rp-doc.rp-cinza .rp-tabela th.rp-grupo { border-left-color: #bdbdbd; border-bottom-color: #bdbdbd; }
 .rp-doc.rp-cinza .rp-tabela tr.rp-ano td { border-top-color: #a3a3a3; }
 
-=======
->>>>>>> 2b8913b7f565767c2dd41a9764e5af5327cbb151
 /* Impressão / PDF. As margens, o número da página e o processo no topo
    são definidos em rpCssPaginaImpressao (js/relatorios.js). */
 @media screen { #relatorioProPortal { display: none; } }
@@ -764,11 +758,7 @@ function montarCabecalhoRelatorioProfissional(modelo = 'padrao') {
         ['Data do cálculo', dataCalculo]
     ].filter(([, valor]) => valor);
 
-<<<<<<< HEAD
     const marca = modelo !== 'padrao'
-=======
-    const marca = modelo === 'calculo-jus'
->>>>>>> 2b8913b7f565767c2dd41a9764e5af5327cbb151
         ? ''
         : '<img src="assets/contadjus-logo-relatorio.png" alt="ContadJus — Liquidação de Sentenças" class="rp-logo">';
 
@@ -1573,17 +1563,10 @@ function confirmarModeloRelatorioEImprimir() {
 function rpCssPaginaImpressao(modelo) {
     const css = texto => `"${String(texto).replace(/[\\"<>\n\r]/g, ' ')}"`;
     const processo = relatorioCampo('processo');
-<<<<<<< HEAD
     const destaque = { 'calculo-jus': '#b06447', cinza: '#a3a3a3' }[modelo] || '#00a8b5';
     const base = `font: 7pt Arial, Helvetica, sans-serif; color: ${modelo === 'cinza' ? '#595959' : '#475569'};`;
     const rodape = `${base} border-top: 0.75pt solid ${destaque}; padding-top: 2mm; vertical-align: top;`;
     const instituicao = modelo !== 'padrao' ? 'Relatório de Cálculo Judicial' : 'ContadJus • Liquidação de Sentenças e Cálculos Judiciais';
-=======
-    const destaque = modelo === 'calculo-jus' ? '#b06447' : '#00a8b5';
-    const base = `font: 7pt Arial, Helvetica, sans-serif; color: #475569;`;
-    const rodape = `${base} border-top: 0.75pt solid ${destaque}; padding-top: 2mm; vertical-align: top;`;
-    const instituicao = modelo === 'calculo-jus' ? 'Relatório de Cálculo Judicial' : 'ContadJus • Liquidação de Sentenças e Cálculos Judiciais';
->>>>>>> 2b8913b7f565767c2dd41a9764e5af5327cbb151
     return `@page {
         size: A4 portrait; margin: 15mm 12mm 17mm;
         @top-right { ${base} vertical-align: middle; content: ${css(processo ? `Processo nº ${processo}` : '')}; }
@@ -1609,17 +1592,10 @@ function imprimirRelatorioProfissional(modelo = modeloVisualRelatorioSelecionado
         details.replaceWith(details.querySelector('section.rp-secao'));
     });
 
-<<<<<<< HEAD
     if (modelo === 'calculo-jus' || modelo === 'cinza') {
         portal.classList.add(`rp-${modelo}`);
         const temp = document.createElement('div');
         temp.innerHTML = montarCabecalhoRelatorioProfissional(modelo);
-=======
-    if (modelo === 'calculo-jus') {
-        portal.classList.add('rp-calculo-jus');
-        const temp = document.createElement('div');
-        temp.innerHTML = montarCabecalhoRelatorioProfissional('calculo-jus');
->>>>>>> 2b8913b7f565767c2dd41a9764e5af5327cbb151
         portal.querySelector('.rp-cabecalho')?.replaceWith(temp.querySelector('.rp-cabecalho'));
     }
 
