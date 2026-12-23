@@ -8,6 +8,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- Estilos personalizados -->
     <link rel="stylesheet" href="css/styles.css">
+    <!-- Documento do relatório (Guia 8): prévia e PDF -->
+    <link rel="stylesheet" href="css/relatorio-profissional.css">
     <!-- CSS de Autenticação (ContadJus) -->
     <link rel="stylesheet" href="css/auth.css">
 
@@ -1350,7 +1352,7 @@
                             <div class="modal-modelo-relatorio-titulo">Modelo visual</div>
                             <label class="modelo-relatorio-opcao">
                                 <input type="radio" name="modeloVisualRelatorio" value="padrao" checked>
-                                <span><strong>Modelo atual</strong><small>Preserva exatamente a identidade visual já aprovada.</small></span>
+                                <span><strong>Modelo ContadJus</strong><small>Identidade institucional em azul e ciano, com a logo.</small></span>
                             </label>
                             <label class="modelo-relatorio-opcao">
                                 <input type="radio" name="modeloVisualRelatorio" value="calculo-jus">
@@ -1365,7 +1367,7 @@
                     </div>
                 </div>
 
-                <div id="previewRelatorio" class="relatorio-documento" aria-live="polite">
+                <div id="previewRelatorio" class="rp-doc" aria-live="polite">
                     <div class="relatorio-placeholder">Selecione as seções e clique em <strong>Gerar relatório</strong>.</div>
                 </div>
             </div>
