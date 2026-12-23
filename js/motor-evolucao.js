@@ -150,8 +150,15 @@ function calcularEvolucao(parametros) {
             competencia: item.competencia,
             integral: item.integral,
             pro_rata: item.pro_rata,
-            chaveCronologica: getChaveCronologica(mesComp, anoComp)
+            chaveCronologica: getChaveCronologica(mesComp, anoComp),
+            dibLimite: item.dib_limite
         };
+    }).filter(tab => {
+        // Reajuste restrito a benefícios iniciados até certo mês (dib_limite em
+        // data/indices.js). Hoje só o de 08/2006: Lei 11.430/2006, art. 3º.
+        if (!tab.dibLimite) return true;
+        const [mesLimite, anoLimite] = tab.dibLimite.split('/').map(Number);
+        return chaveDibRef <= getChaveCronologica(mesLimite, anoLimite);
     }).sort((a, b) => a.chaveCronologica - b.chaveCronologica);
 
     // 5) Verificar se existe pelo menos uma tabela posterior à DIB de referência

@@ -130,7 +130,7 @@
     }
 
     const listaReajustes = () => Object.values(REAJUSTES)
-        .map(r => ({ comp: paraIso(r.competencia), integral: r.integral, proRata: r.pro_rata || {} }))
+        .map(r => ({ comp: paraIso(r.competencia), integral: r.integral, proRata: r.pro_rata || {}, dibLimite: r.dib_limite }))
         .sort((a, b) => a.comp.localeCompare(b.comp));
 
     const listaLimites = () => LIMITES
@@ -193,6 +193,10 @@
         return { info, corpo: tabela(`<th>Ano</th>${cabecalhoMeses}`, linhas, 'ci-matriz'), notas };
     }
 
+    // Reajustes que só valem para benefícios iniciados até certo mês.
+    const notasDibLimite = lista => lista.filter(r => r.dibLimite)
+        .map(r => `O reajuste de ${paraBR(r.comp)} só se aplica a benefícios com DIB até ${r.dibLimite}.`);
+
     function blocoReajustes() {
         const todos = listaReajustes();
         const lista = todos.filter(r => noPeriodo(r.comp));
@@ -202,7 +206,7 @@
         const linhas = lista.map(r => `<tr><td class="ci-chave">${paraBR(r.comp)}</td>
             <td class="ci-num">${formatarFator(r.integral, 'percentual')}%</td>
             <td class="ci-num">${formatarFator(r.integral, 'fator')}</td></tr>`).join('');
-        return { info, corpo: tabela('<th>Competência</th><th class="ci-num">Reajuste</th><th class="ci-num">Fator</th>', linhas, 'ci-estreita'), notas: [] };
+        return { info, corpo: tabela('<th>Competência</th><th class="ci-num">Reajuste</th><th class="ci-num">Fator</th>', linhas, 'ci-estreita'), notas: notasDibLimite(lista) };
     }
 
     function blocoProRata() {
@@ -223,7 +227,7 @@
         return {
             info,
             corpo: tabela(`<th>Reajuste</th><th>DIB</th>${cabecalhoMeses}`, linhas, 'ci-matriz'),
-            notas: ['DIB: data de início do benefício. O traço indica que a base não tem índice proporcional para aquele mês.']
+            notas: ['DIB: data de início do benefício. O traço indica que a base não tem índice proporcional para aquele mês.', ...notasDibLimite(lista)]
         };
     }
 
