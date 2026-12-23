@@ -20,6 +20,19 @@
 }
 </style>
 
+<style id="contadjus-b115-guia9">
+/* B115: Guia 9, somente links externos. Não participa dos cálculos nem do relatório. */
+#guia-em-desenvolvimento .dev-grupo { margin-top:1.5rem; }
+#guia-em-desenvolvimento .dev-grupo h3 { font-size:.95rem; font-weight:700; color:#1e3a8a; margin:0 0 .75rem; }
+#guia-em-desenvolvimento .dev-grade { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+#guia-em-desenvolvimento .dev-link { display:flex; flex-direction:column; gap:.35rem; padding:1rem 1.25rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:.5rem; color:#334155; text-decoration:none; transition:border-color .2s, background .2s; }
+#guia-em-desenvolvimento .dev-link:hover { border-color:#2563eb; background:#eff6ff; }
+#guia-em-desenvolvimento .dev-link:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+#guia-em-desenvolvimento .dev-link strong { font-size:.95rem; color:#0f172a; }
+#guia-em-desenvolvimento .dev-link span { font-size:.8rem; color:#1d4ed8; overflow-wrap:anywhere; }
+@media (max-width:700px) { #guia-em-desenvolvimento .dev-grade { grid-template-columns:minmax(0,1fr); } }
+</style>
+
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen p-4 md:p-8">
 
@@ -52,6 +65,7 @@
                 <button type="button" data-guia="renuncia">6. Renúncia</button>
                 <button type="button" data-guia="requisitorio">7. Requisitório</button>
                 <button type="button" data-guia="relatorios">8. Relatórios</button>
+                <button type="button" data-guia="em-desenvolvimento">9. Em desenvolvimento</button>
             </nav>
 
             <!-- AÇÕES DO CASO — barra comum a todas as guias -->
@@ -1372,6 +1386,42 @@
                 <div id="previewRelatorio" class="relatorio-documento" aria-live="polite">
                     <div class="relatorio-placeholder">Selecione as seções e clique em <strong>Gerar relatório</strong>.</div>
                 </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- GUIA 9 – EM DESENVOLVIMENTO (links externos)                  -->
+            <!-- ============================================================ -->
+            <div class="conteudo-guia no-print" id="guia-em-desenvolvimento">
+                <h2 class="text-lg font-bold text-slate-800">🚧 Em desenvolvimento</h2>
+                <p class="text-sm text-slate-500 mt-1">Próximos projetos do ContadJus. Cada link abre em uma nova aba do navegador, e o caso aberto aqui continua como está.</p>
+
+                <section class="dev-grupo">
+                    <h3>Projeto de consultas</h3>
+                    <div class="dev-grade">
+                        <a class="dev-link" href="https://mcsp2021regrasprevid.contadjus.com.br/" target="_blank" rel="noopener noreferrer">
+                            <strong>Regras de cálculo de benefícios</strong>
+                            <span>mcsp2021regrasprevid.contadjus.com.br ↗</span>
+                        </a>
+                        <a class="dev-link" href="https://mcdez2026.contadjus.com.br/" target="_blank" rel="noopener noreferrer">
+                            <strong>Consulta rápida: Manual de Cálculo do CNJ, dezembro de 2026</strong>
+                            <span>mcdez2026.contadjus.com.br ↗</span>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="dev-grupo">
+                    <h3>Sistemas de cálculos</h3>
+                    <div class="dev-grade">
+                        <a class="dev-link" href="https://danosmm.contadjus.com.br/" target="_blank" rel="noopener noreferrer">
+                            <strong>Danos morais e materiais</strong>
+                            <span>danosmm.contadjus.com.br ↗</span>
+                        </a>
+                        <a class="dev-link" href="https://buraconegro.contadjus.com.br/" target="_blank" rel="noopener noreferrer">
+                            <strong>Benefícios no período do buraco negro</strong>
+                            <span>buraconegro.contadjus.com.br ↗</span>
+                        </a>
+                    </div>
+                </section>
             </div>
 
         </main>
