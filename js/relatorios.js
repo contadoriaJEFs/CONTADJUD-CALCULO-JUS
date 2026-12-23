@@ -460,6 +460,16 @@ const RP_CSS = `
     --rp-fundo: #faf8f6;
     --rp-zebra: #f7f4f2;
 }
+.rp-doc.rp-cinza {
+    --rp-cor: #262626;
+    --rp-destaque: #a3a3a3;
+    --rp-destaque-fundo: #f2f2f2;
+    --rp-texto: #262626;
+    --rp-rotulo: #595959;
+    --rp-borda: #d4d4d4;
+    --rp-fundo: #fafafa;
+    --rp-zebra: #f7f7f7;
+}
 .rp-doc *, .rp-doc *::before { box-sizing: border-box; }
 
 /* Prévia na tela */
@@ -598,53 +608,14 @@ const RP_CSS = `
     .rp-doc .rp-total-item:first-child { border-top: 0; }
 }
 
-/* Modelo Demonstrativo de Liquidação: A4 paisagem, sóbrio, em preto e cinza */
-.rp-doc.rp-liquidacao {
-    --rp-cor: #111;
-    --rp-destaque: #333;
-    --rp-destaque-fundo: #fff;
-    --rp-texto: #111;
-    --rp-rotulo: #333;
-    --rp-borda: #999;
-    --rp-fundo: #fff;
-    --rp-zebra: #fff;
-}
-.rp-liquidacao .rp-timbre { display: block; max-width: 150mm; max-height: 26mm; margin: 0 0 5mm; }
-.rp-liquidacao .rp-liq-titulo { font-size: 1.6em; font-weight: 700; line-height: 1.2; text-align: center; }
-.rp-liquidacao .rp-liq-subtitulo { margin-top: .4em; text-align: center; color: var(--rp-rotulo); }
-.rp-liquidacao .rp-liq-identificacao {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: .45em 2em;
-    margin-top: 1.1em;
-    padding: .8em 1em;
-    border: 1px solid #777;
-    break-inside: avoid;
-}
-.rp-liquidacao .rp-liq-cabecalho { padding-bottom: 1em; border-bottom: 1px solid #222; }
-.rp-liquidacao .rp-liq-identificacao b { display: inline-block; min-width: 9.5em; }
-.rp-liquidacao h2 { border-bottom-width: 1px; }
-.rp-liquidacao h3 { font-size: 1em; }
-.rp-liquidacao .rp-cartoes, .rp-liquidacao .rp-totais { display: flex; flex-wrap: wrap; gap: .6em; border: 0; }
-.rp-liquidacao .rp-cartao, .rp-liquidacao .rp-total-item, .rp-liquidacao .rp-total-item:first-child {
-    flex: 1 1 20%;
-    padding: .55em .75em;
-    border: 1px solid #888;
-}
-.rp-liquidacao .rp-total-item.rp-principal { border: 1.5px solid #222; }
-.rp-liquidacao .rp-destaque { border-color: #888; }
-.rp-liquidacao .rp-tabela th { background: #eee; color: #111; }
-.rp-liquidacao .rp-tabela th, .rp-liquidacao .rp-tabela td { border: 1px solid #999; }
-.rp-liquidacao .rp-tabela th.rp-grupo { border: 1px solid #999; }
-.rp-liquidacao .rp-tabela tbody tr.rp-linha-total td { background: #eee; border-color: #999; }
-.rp-liquidacao .rp-criterios-texto { margin: 0 0 1em; font-size: .92em; }
-.rp-liquidacao .rp-criterios-texto p { margin: 0 0 .35em; }
-.rp-liquidacao .rp-encerramento { margin-top: 2em; text-align: center; font-size: .85em; color: var(--rp-rotulo); }
-
-/* Opção do modelo na janela de impressão */
-.rp-timbre-opcoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -2px 0 12px 30px; font: 13px/1.4 Arial, Helvetica, sans-serif; color: #475569; }
-.rp-timbre-opcoes img { max-width: 150px; max-height: 44px; }
-.rp-timbre-opcoes[hidden] { display: none; }
+/* Modelo Cinza: sem logo e sem áreas escuras; o destaque vem do peso do texto. */
+.rp-doc.rp-cinza .rp-titulo-area { text-align: left; margin-left: 0; }
+.rp-doc.rp-cinza .rp-resumo .rp-destaque { background: #e8e8e8; border-color: #a3a3a3; color: #262626; }
+.rp-doc.rp-cinza .rp-resumo .rp-destaque strong { color: #262626; }
+.rp-doc.rp-cinza .rp-tabela th { background: #e8e8e8; color: #262626; }
+.rp-doc.rp-cinza .rp-tabela thead tr:last-child th, .rp-doc.rp-cinza .rp-tabela th[rowspan] { border-bottom: 1px solid #a3a3a3; }
+.rp-doc.rp-cinza .rp-tabela th.rp-grupo { border-left-color: #bdbdbd; border-bottom-color: #bdbdbd; }
+.rp-doc.rp-cinza .rp-tabela tr.rp-ano td { border-top-color: #a3a3a3; }
 
 /* Impressão / PDF. As margens, o número da página e o processo no topo
    são definidos em rpCssPaginaImpressao (js/relatorios.js). */
@@ -787,7 +758,7 @@ function montarCabecalhoRelatorioProfissional(modelo = 'padrao') {
         ['Data do cálculo', dataCalculo]
     ].filter(([, valor]) => valor);
 
-    const marca = modelo === 'calculo-jus'
+    const marca = modelo !== 'padrao'
         ? ''
         : '<img src="assets/contadjus-logo-relatorio.png" alt="ContadJus — Liquidação de Sentenças" class="rp-logo">';
 
@@ -1248,7 +1219,7 @@ function gerarSecaoAtualizacaoRelatorioProfissional(continuaEmNovaPagina = false
         ])}
         ${gerarCriteriosAtualizacaoRelatorio(g5)}
         <h3>MEMÓRIA DA ATUALIZAÇÃO</h3>
-        ${gerarTabelaAtualizacaoRelatorioProfissional()}`, continuaEmNovaPagina, 'rp-sec-atualizacao');
+        ${gerarTabelaAtualizacaoRelatorioProfissional()}`, continuaEmNovaPagina);
 }
 
 
@@ -1556,179 +1527,6 @@ function aplicarContainersRecolhiveisRelatorio(preview) {
 
 let modeloVisualRelatorioSelecionado = 'padrao';
 
-// ---------------------------------------------------------------------
-// Terceiro modelo: Demonstrativo de Liquidação (A4 paisagem).
-// Trabalha sobre a cópia do relatório preparada para impressão: reorganiza o que
-// já foi gerado, sem ler nem alterar os motores e sem tocar nos outros modelos.
-// ---------------------------------------------------------------------
-const RP_CHAVE_TIMBRE = 'contadjus.relatorio.timbre';
-
-function rpLerTimbre() {
-    try {
-        const valor = localStorage.getItem(RP_CHAVE_TIMBRE) || '';
-        return /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(valor) ? valor : '';
-    } catch (e) {
-        return '';
-    }
-}
-
-// O timbre fica somente neste navegador; não é publicado com o sistema.
-async function rpGuardarTimbre(arquivo) {
-    const url = URL.createObjectURL(arquivo);
-    try {
-        const img = new Image();
-        img.src = url;
-        await img.decode();
-        const escala = Math.min(1, 1600 / img.naturalWidth);
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.naturalWidth * escala));
-        canvas.height = Math.max(1, Math.round(img.naturalHeight * escala));
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        localStorage.setItem(RP_CHAVE_TIMBRE, canvas.toDataURL('image/png'));
-        return '';
-    } catch (e) {
-        return 'Não foi possível usar esta imagem. Escolha um arquivo PNG ou JPG menor.';
-    } finally {
-        URL.revokeObjectURL(url);
-    }
-}
-
-function instalarOpcaoModeloLiquidacao(modal) {
-    if (modal.querySelector('input[name="modeloVisualRelatorio"][value="liquidacao"]')) return;
-    const opcoes = modal.querySelectorAll('.modelo-relatorio-opcao');
-    const ultima = opcoes[opcoes.length - 1];
-    if (!ultima) return;
-    ultima.insertAdjacentHTML('afterend', `
-        <label class="modelo-relatorio-opcao">
-            <input type="radio" name="modeloVisualRelatorio" value="liquidacao">
-            <span><strong>Demonstrativo de Liquidação</strong><small>Folha A4 deitada, em preto e cinza, com memórias resumidas e totalizador no final.</small></span>
-        </label>
-        <div class="rp-timbre-opcoes" hidden>
-            <img alt="Timbre escolhido" hidden>
-            <button type="button" class="relatorio-btn relatorio-btn-secundario" data-acao="escolher">Escolher timbre</button>
-            <button type="button" class="relatorio-btn relatorio-btn-secundario" data-acao="remover" hidden>Remover timbre</button>
-            <input type="file" accept="image/png,image/jpeg" hidden>
-            <span role="status"></span>
-        </div>`);
-    const painel = modal.querySelector('.rp-timbre-opcoes');
-    const arquivo = painel.querySelector('input[type="file"]');
-    const remover = painel.querySelector('[data-acao="remover"]');
-    const escolher = painel.querySelector('[data-acao="escolher"]');
-    const miniatura = painel.querySelector('img');
-    const status = painel.querySelector('[role="status"]');
-    const atualizar = (mensagem = '') => {
-        const timbre = rpLerTimbre();
-        miniatura.hidden = remover.hidden = !timbre;
-        if (timbre) miniatura.src = timbre; else miniatura.removeAttribute('src');
-        escolher.textContent = timbre ? 'Trocar timbre' : 'Escolher timbre';
-        status.textContent = mensagem || (timbre ? '' : 'Opcional. A imagem fica salva só neste navegador.');
-    };
-    escolher.addEventListener('click', () => arquivo.click());
-    arquivo.addEventListener('change', async () => {
-        if (arquivo.files[0]) atualizar(await rpGuardarTimbre(arquivo.files[0]));
-        arquivo.value = '';
-    });
-    remover.addEventListener('click', () => {
-        try { localStorage.removeItem(RP_CHAVE_TIMBRE); } catch (e) { /* armazenamento indisponível */ }
-        atualizar();
-    });
-    modal.addEventListener('change', e => {
-        if (e.target.name === 'modeloVisualRelatorio') painel.hidden = e.target.value !== 'liquidacao';
-    });
-    atualizar();
-}
-
-function montarCabecalhoLiquidacao() {
-    const previdenciaria = (document.getElementById('tipoAcao')?.value || 'previdenciaria') === 'previdenciaria';
-    const timbre = rpLerTimbre();
-    const campos = [
-        ['Processo', relatorioCampo('processo', 'Não informado')],
-        ['Data-base', relatorioCampo('dataAtualizacao', 'Não informado')],
-        ['Parte autora', relatorioCampo('autor', 'Não informado')],
-        ['Réu(s)', relatorioCampo('reu', 'Não informado')],
-        ['Juízo', relatorioCampo('vara')],
-        ['Data do cálculo', relatorioCampo('dataCalculo')],
-        ['Ajuizamento', relatorioCampo('dataAjuizamento')],
-        ['Tipo de ação', rpTextoOpcao('tipoAcao', '')]
-    ].filter(([, valor]) => valor);
-    return `<div class="rp-liq-cabecalho">
-            ${timbre ? `<img class="rp-timbre" alt="Timbre" src="${timbre}">` : ''}
-            <div class="rp-liq-titulo">Demonstrativo de liquidação ${previdenciaria ? 'previdenciária' : 'cível'}</div>
-            <div class="rp-liq-subtitulo">Memórias resumidas e totalização · Documento para conferência técnica</div>
-        </div>
-        <div class="rp-liq-identificacao">${campos.map(([rotulo, valor]) =>
-            `<div><b>${relatorioEscaparHtml(rotulo)}:</b> ${relatorioEscaparHtml(valor)}</div>`).join('')}</div>`;
-}
-
-function aplicarModeloLiquidacao(portal) {
-    portal.classList.add('rp-liquidacao');
-    const textoDe = el => String(el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-    const numero = t => Number(String(t).replace(/[^\d,-]/g, '').replace(',', '.')) || 0;
-
-    const temp = document.createElement('div');
-    temp.innerHTML = montarCabecalhoLiquidacao();
-    portal.querySelector('.rp-identificacao')?.remove();
-    portal.querySelector('.rp-cabecalho')?.replaceWith(...temp.childNodes);
-
-    // As memórias seguem em sequência, sem forçar página nova por seção.
-    portal.querySelectorAll('.rp-nova-pagina').forEach(el => el.classList.remove('rp-nova-pagina'));
-    portal.querySelectorAll('section.rp-secao > h2').forEach(h2 => {
-        h2.textContent = textoDe(h2).replace(/^\d+\.\s*/, '').replace(/^Resultado d[aoe]s? /, 'Memória resumida — ');
-    });
-    portal.querySelectorAll('h3').forEach(h3 => {
-        const t = textoDe(h3).toLowerCase().replace(/\brpv\b/g, 'RPV');
-        h3.textContent = t.charAt(0).toUpperCase() + t.slice(1);
-    });
-
-    const atualizacao = portal.querySelector('.rp-sec-atualizacao');
-    if (atualizacao) {
-        // Critérios em texto corrido, depois da tabela.
-        const criterios = atualizacao.querySelector('.rp-tabela-criterios');
-        const grupos = [];
-        criterios?.querySelectorAll('tbody tr').forEach(tr => {
-            const [rubrica, indice, vigencia] = Array.from(tr.cells).map(textoDe);
-            if (rubrica) grupos.push([rubrica, []]);
-            grupos[grupos.length - 1]?.[1].push(`${indice} de ${vigencia}`.replace(/^(.*) de (\S+) em diante$/, '$1 de $2 em diante'));
-        });
-
-        // Colunas do demonstrativo a partir da memória já formatada:
-        // 0 comp., 1 original, 2 coeficiente, 3 corrigido, 6 % juros total, 7 juros, 8 % SELIC, 9 SELIC, 10 total.
-        const memoria = atualizacao.querySelector('.rp-tabela-densa');
-        if (memoria) {
-            const converter = tr => {
-                const c = Array.from(tr.cells).map(textoDe);
-                return [c[0], c[1], c[2], relatorioValorMoeda(numero(c[3]) - numero(c[1])), c[3], c[6], c[7], c[8], c[9], c[10]];
-            };
-            const linhas = Array.from(memoria.tBodies[0].rows);
-            const total = linhas.find(tr => tr.classList.contains('rp-linha-total'));
-            temp.innerHTML = rpTabela([
-                { t: 'Competência', tipo: 'txt' }, { t: 'Principal' }, { t: 'Fator correção' }, { t: 'Correção (R$)' }, { t: 'Valor atualizado' },
-                { t: 'Juros mora (%)' }, { t: 'Juros mora (R$)' }, { t: 'SELIC (%)' }, { t: 'SELIC (R$)' }, { t: 'Total', forte: true }
-            ], linhas.filter(tr => tr !== total).map(converter), { total: total ? converter(total) : null, legenda: RP_VALORES_EM_REAIS })
-            + (grupos.length ? `<div class="rp-criterios-texto">${grupos.map(([rubrica, itens]) =>
-                `<p><b>${relatorioEscaparHtml(rubrica)}:</b> ${relatorioEscaparHtml(itens.join('; '))}</p>`).join('')}</div>` : '');
-            memoria.closest('.rp-tabela-wrap').replaceWith(...temp.childNodes);
-            if (criterios) {
-                const wrap = criterios.closest('.rp-tabela-wrap');
-                wrap.previousElementSibling?.remove();
-                wrap.remove();
-            }
-        }
-    }
-
-    // O resumo de abertura dos outros modelos passa a ser o totalizador, no fim.
-    const resumo = portal.querySelector('.rp-resumo');
-    if (resumo) {
-        const linhas = Array.from(resumo.querySelectorAll('.rp-tabela-resumo tr')).map(tr => Array.from(tr.cells).map(textoDe));
-        const destaque = [textoDe(resumo.querySelector('.rp-destaque span')), textoDe(resumo.querySelector('.rp-destaque strong'))];
-        resumo.classList.remove('rp-resumo');
-        resumo.classList.add('rp-manter-junto');
-        resumo.innerHTML = `<h2>Memória do totalizador</h2>${rpCartoes(linhas)}${rpDestaque(destaque[0], destaque[1])}`;
-        portal.appendChild(resumo);
-    }
-    portal.insertAdjacentHTML('beforeend', '<div class="rp-encerramento">ContadJus · Demonstrativo gerado a partir dos dados e critérios registrados no sistema.</div>');
-}
-
 function abrirModalModeloRelatorio() {
     const preview = document.getElementById('previewRelatorio');
     if (!preview || preview.querySelector('.relatorio-placeholder')) {
@@ -1736,7 +1534,6 @@ function abrirModalModeloRelatorio() {
     }
     const modal = document.getElementById('modalModeloRelatorio');
     if (!modal) return;
-    instalarOpcaoModeloLiquidacao(modal);
     const radio = modal.querySelector(`input[name="modeloVisualRelatorio"][value="${modeloVisualRelatorioSelecionado}"]`);
     if (radio) radio.checked = true;
     modal.classList.add('is-open');
@@ -1764,15 +1561,14 @@ function confirmarModeloRelatorioEImprimir() {
  * Navegadores sem suporte a caixas de margem imprimem o documento sem essas linhas.
  */
 function rpCssPaginaImpressao(modelo) {
-    const liquidacao = modelo === 'liquidacao';
     const css = texto => `"${String(texto).replace(/[\\"<>\n\r]/g, ' ')}"`;
     const processo = relatorioCampo('processo');
-    const destaque = liquidacao ? '#777' : modelo === 'calculo-jus' ? '#b06447' : '#00a8b5';
-    const base = `font: 7pt Arial, Helvetica, sans-serif; color: #475569;`;
+    const destaque = { 'calculo-jus': '#b06447', cinza: '#a3a3a3' }[modelo] || '#00a8b5';
+    const base = `font: 7pt Arial, Helvetica, sans-serif; color: ${modelo === 'cinza' ? '#595959' : '#475569'};`;
     const rodape = `${base} border-top: 0.75pt solid ${destaque}; padding-top: 2mm; vertical-align: top;`;
-    const instituicao = liquidacao ? 'Demonstrativo de liquidação' : modelo === 'calculo-jus' ? 'Relatório de Cálculo Judicial' : 'ContadJus • Liquidação de Sentenças e Cálculos Judiciais';
+    const instituicao = modelo !== 'padrao' ? 'Relatório de Cálculo Judicial' : 'ContadJus • Liquidação de Sentenças e Cálculos Judiciais';
     return `@page {
-        size: A4 ${liquidacao ? 'landscape' : 'portrait'}; margin: 15mm 12mm 17mm;
+        size: A4 portrait; margin: 15mm 12mm 17mm;
         @top-right { ${base} vertical-align: middle; content: ${css(processo ? `Processo nº ${processo}` : '')}; }
         @bottom-left { ${rodape} text-align: left; width: 70%; content: ${css(instituicao)}; }
         @bottom-right { ${rodape} text-align: right; width: 30%; content: "Página " counter(page) " de " counter(pages); }
@@ -1796,27 +1592,20 @@ function imprimirRelatorioProfissional(modelo = modeloVisualRelatorioSelecionado
         details.replaceWith(details.querySelector('section.rp-secao'));
     });
 
-    if (modelo === 'calculo-jus') {
-        portal.classList.add('rp-calculo-jus');
+    if (modelo === 'calculo-jus' || modelo === 'cinza') {
+        portal.classList.add(`rp-${modelo}`);
         const temp = document.createElement('div');
-        temp.innerHTML = montarCabecalhoRelatorioProfissional('calculo-jus');
+        temp.innerHTML = montarCabecalhoRelatorioProfissional(modelo);
         portal.querySelector('.rp-cabecalho')?.replaceWith(temp.querySelector('.rp-cabecalho'));
     }
-
-    if (modelo === 'liquidacao') aplicarModeloLiquidacao(portal);
 
     const estiloPagina = document.createElement('style');
     estiloPagina.textContent = rpCssPaginaImpressao(modelo);
     portal.prepend(estiloPagina);
 
     document.body.appendChild(portal);
-    const imprimir = () => {
-        window.print();
-        setTimeout(() => portal.remove(), 1000);
-    };
-    const timbre = portal.querySelector('.rp-timbre');
-    if (timbre) timbre.decode().then(imprimir, imprimir); // imagem pronta antes de abrir a impressão
-    else imprimir();
+    window.print();
+    setTimeout(() => portal.remove(), 1000);
 }
 
 // Atualiza a disponibilidade sem interferir nos cálculos.
