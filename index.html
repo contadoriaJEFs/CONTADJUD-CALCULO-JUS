@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ContadJus — Cálculos Judiciais</title>
+    <!-- Instalação como aplicativo (B126) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#002b66">
+    <link rel="icon" href="assets/app-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="assets/app-apple-180.png">
     <!-- Tailwind CSS (CDN) para interface responsiva -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- Estilos personalizados -->
@@ -172,6 +177,11 @@
 @media screen and (max-width:1000px) { .topo-linha { padding-right:12px; } }
 </style>
 
+<style id="contadjus-b126-instalar">
+#instalarApp[hidden] { display:none; }
+@media screen and (max-width:480px) { .topo .acoes-caso-botoes { gap:6px; } .topo .acao-caso { padding-left:.4rem; padding-right:.4rem; } }
+</style>
+
 <style id="contadjus-b123-senha">
 /* B123: tela de nova senha. */
 .auth-form[hidden], .auth-forgot[hidden] { display:none; }
@@ -205,6 +215,7 @@
                     <button type="button" onclick="document.getElementById('fileInputCaso').click()" class="acao-caso acao-importar">Importar</button>
                     <input type="file" id="fileInputCaso" accept=".contadjus,.json,application/json" class="hidden" onchange="importarCaso(event)">
                     <button type="button" onclick="novoCaso()" class="acao-caso acao-limpar">Novo caso / Limpar</button>
+                    <button type="button" id="instalarApp" class="acao-caso" title="Instala o ContadJus neste aparelho, com ícone e janela próprios" hidden>Instalar</button>
                 </div>
             </div>
                     <!-- Botão de Logout (aparece quando logado) -->
@@ -1883,6 +1894,7 @@ Competência	Principal	Desconto
     <script src="js/requisitorio.js"></script>
     <script src="js/app.js"></script>
     <script src="js/conferencia-indices.js?v=b121"></script>
+    <script src="js/instalar.js?v=b126"></script>
     
     <!-- Lê o retorno do e-mail de senha antes que o Supabase limpe o endereço (B123) -->
     <script>
