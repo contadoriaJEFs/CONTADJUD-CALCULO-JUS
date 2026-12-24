@@ -146,6 +146,32 @@
 @media screen and (max-height:560px) { .faixa-totais:not(.hidden) { position:static; } #containerTabelaDiferencas thead th { top:var(--alturaTopo); } }
 </style>
 
+<style id="contadjus-b125-atalho">
+/* B125: atalho para a calculadora de danos, fora da rolagem do menu. */
+@media screen {
+  .topo-linha { display:flex; align-items:center; max-width:1408px; margin:0 auto; padding-right:24px; }
+  .topo .topo-linha .nav-guia { flex:1 1 auto; min-width:0; max-width:none; margin:0; padding-right:6px; }
+  .topo-danos { flex:none; margin-left:6px; padding:5px 10px; border-radius:6px; background:#0b4a94; color:#fff; font-size:.78rem; line-height:1.3; white-space:nowrap; text-decoration:none; }
+  .topo-danos:hover { background:var(--navy); }
+  .topo-danos:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
+}
+/* Aproxima as guias só o bastante para o atalho caber sem criar rolagem. */
+@media screen and (min-width:1001px) {
+  .topo .topo-linha .nav-guia { padding-left:18px; }
+  .topo .topo-linha .nav-guia button { padding-left:6px; padding-right:6px; }
+}
+@media screen and (max-width:1424px) {
+  .topo-danos .so-larga { display:none; }
+  .topo-danos strong { display:inline-block; }
+  .topo-danos strong::first-letter { text-transform:uppercase; }
+}
+@media screen and (min-width:1001px) and (max-width:1345px) {
+  .topo .topo-linha .nav-guia { padding-left:19px; }
+  .topo .topo-linha .nav-guia button { padding-left:5px; padding-right:5px; font-size:.78rem; }
+}
+@media screen and (max-width:1000px) { .topo-linha { padding-right:12px; } }
+</style>
+
 <style id="contadjus-b123-senha">
 /* B123: tela de nova senha. */
 .auth-form[hidden], .auth-forgot[hidden] { display:none; }
@@ -186,6 +212,7 @@
                 </div>
             </div>
             <!-- Navegação das guias -->
+            <div class="topo-linha">
             <nav class="nav-guia no-print" id="navGuias">
                 <button type="button" class="ativo" data-guia="entradas">1. Entradas</button>
                 <button type="button" data-guia="evolucao-devida">2. Evolução Devida</button>
@@ -198,6 +225,9 @@
                 <button type="button" data-guia="conferencia-indices">9. Conferência de índices</button>
                 <button type="button" data-guia="em-desenvolvimento">10. Em desenvolvimento</button>
             </nav>
+            <!-- Atalho para a calculadora de danos (B125) -->
+            <a class="topo-danos" href="https://danosmm.contadjus.com.br/" target="_blank" rel="noopener" aria-label="Calculadora de danos morais e materiais, abre em nova aba" title="Danos morais e materiais. Abre em nova aba, e o caso desta tela continua aberto."><span class="so-larga">Calculadora de </span><strong>danos</strong> <span aria-hidden="true">↗</span></a>
+            </div>
         </header>
 
         <!-- CORPO PRINCIPAL COM GUIAS -->
