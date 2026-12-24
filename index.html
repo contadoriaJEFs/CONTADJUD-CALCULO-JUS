@@ -9,6 +9,14 @@
     <meta name="theme-color" content="#002b66">
     <link rel="icon" href="assets/app-192.png" type="image/png">
     <link rel="apple-touch-icon" href="assets/app-apple-180.png">
+    <!-- Cálculo Rápido em desenvolvimento (B130): a guia nasce escondida. Ctrl+Shift+F pede a
+         palavra-chave (js/calculo-rapido.js), e a guia fica visível até sair da conta.
+         Não é proteção de acesso. -->
+    <script>
+        try {
+            if (localStorage.getItem('contadjus.calculoRapido')) document.documentElement.classList.add('com-calculo-rapido');
+        } catch (e) { /* sem armazenamento no navegador, a guia fica escondida */ }
+    </script>
     <!-- Tailwind CSS (CDN) para interface responsiva -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- Estilos personalizados -->
@@ -182,6 +190,62 @@
 @media screen and (max-width:480px) { .topo .acoes-caso-botoes { gap:6px; } .topo .acao-caso { padding-left:.4rem; padding-right:.4rem; } }
 </style>
 
+<style id="contadjus-b127-calculo-rapido">
+/* B127: guia Cálculo Rápido. Escondida até informar a palavra-chave (B130). */
+html:not(.com-calculo-rapido) #navGuias [data-guia="calculo-rapido"], html:not(.com-calculo-rapido) #guia-calculo-rapido { display:none !important; }
+#guia-calculo-rapido { color:#334155; }
+#guia-calculo-rapido h2 { font-size:1.15rem; font-weight:700; color:#002b66; margin:0 0 4px; }
+#guia-calculo-rapido h3 { font-size:.95rem; font-weight:700; color:#002b66; margin:0 0 6px; }
+#guia-calculo-rapido p { font-size:.875rem; line-height:1.5; margin:0; }
+#guia-calculo-rapido [hidden] { display:none !important; }
+.cr-passos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:16px 0; }
+.cr-quadro { background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:16px; }
+.cr-quadro > .cr-botao { margin-top:12px; }
+.cr-botao { display:inline-block; padding:8px 16px; border-radius:6px; font-size:.875rem; font-weight:600; cursor:pointer; background:#fff; color:#002b66; border:1px solid #94a3b8; text-decoration:none; }
+.cr-botao:hover { background:#f1f5f9; }
+.cr-botao.cr-principal { background:#002b66; border-color:#002b66; color:#fff; }
+.cr-botao.cr-principal:hover { background:#0a4088; }
+.cr-botao:disabled { background:#e2e8f0 !important; border-color:#cbd5e1 !important; color:#64748b !important; cursor:not-allowed; }
+.cr-botao:focus-visible, #crEntrada:focus-visible + label { outline:3px solid #00a8b5; outline-offset:2px; }
+#crArea.cr-solta { border-color:#00a8b5; background:#ecfeff; }
+.cr-regras { display:flex; flex-wrap:wrap; gap:4px 24px; font-size:.8125rem; margin-top:8px; padding:0; list-style:none; }
+.cr-regras strong { color:#1e293b; }
+.cr-resumo { padding:8px 12px; border-radius:6px; font-weight:600; margin:8px 0 12px !important; }
+.cr-resumo.cr-erro, #crMensagem, #crProblemas { background:#fef2f2; color:#991b1b; }
+.cr-resumo.cr-aviso { background:#fffbeb; color:#92400e; }
+.cr-resumo.cr-certo { background:#f0fdf4; color:#166534; }
+#crMensagem { padding:10px 14px; border-radius:6px; font-weight:600; margin-bottom:16px; }
+#crProblemas { padding:10px 14px 10px 32px; border-radius:6px; list-style:disc; font-size:.875rem; margin:8px 0; }
+.cr-rolagem { overflow-x:auto; }
+#crConferencia table { width:100%; min-width:520px; font-family:inherit; border-collapse:collapse; font-size:.875rem; }
+#crConferencia th { background:#002b66; color:#fff; text-align:left; padding:8px 12px; font-weight:600; }
+#crConferencia td { padding:7px 12px; border-bottom:1px solid #e2e8f0; font-family:inherit; overflow-wrap:break-word; vertical-align:top; }
+#crConferencia td:nth-child(1) { width:34%; } #crConferencia td:nth-child(2) { width:26%; font-weight:600; color:#1e293b; }
+#crConferencia tr.cr-erro td { background:#fef2f2; } #crConferencia tr.cr-erro td:last-child { color:#991b1b; font-weight:600; }
+#crConferencia tr.cr-aviso td { background:#fffbeb; } #crConferencia tr.cr-aviso td:last-child { color:#92400e; font-weight:600; }
+#crPessoa { max-width:100%; padding:7px 10px; border:1px solid #94a3b8; border-radius:6px; font-size:.875rem; margin-left:8px; }
+#crEscolhaPessoa { margin-bottom:12px; font-size:.875rem; font-weight:600; }
+.cr-acoes { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-top:16px; }
+#crValores { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px 24px; margin:14px 0 0; }
+#crValores dt { font-size:.75rem; color:#475569; } #crValores dd { margin:0; font-weight:600; color:#1e293b; }
+#crValores .cr-total { border-left:3px solid #00a8b5; padding-left:14px; }
+#crValores .cr-total dd { font-size:1.4rem; font-weight:700; color:#002b66; line-height:1.2; }
+#crChave { margin:auto; width:min(400px,calc(100vw - 32px)); padding:24px; border:0; border-radius:12px; color:#334155; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+#crChave::backdrop { background:rgba(15,23,42,.6); }
+#crChave h2 { font-size:1.1rem; font-weight:700; color:#002b66; margin:0 0 14px; }
+#crChave label { display:block; font-size:.875rem; font-weight:600; margin-bottom:4px; }
+#crPalavra { width:100%; padding:9px 12px; border:1px solid #94a3b8; border-radius:6px; font-size:1rem; -webkit-text-security:disc; }
+#crPalavra:focus-visible { outline:2px solid #00a8b5; outline-offset:1px; }
+#crChaveErro { min-height:1.4em; margin:6px 0 0; font-size:.85rem; font-weight:600; color:#991b1b; }
+#crChave .cr-acoes { justify-content:flex-end; margin-top:10px; }
+@media (max-width:760px) { .cr-passos { grid-template-columns:minmax(0,1fr); } }
+/* Abre espaço no menu para a guia nova, sem criar rolagem. */
+@media screen { .com-calculo-rapido .topo-danos .so-larga { display:none; } .com-calculo-rapido .topo-danos strong { display:inline-block; } .com-calculo-rapido .topo-danos strong::first-letter { text-transform:uppercase; } }
+@media screen and (min-width:1425px) { .com-calculo-rapido .topo .topo-linha .nav-guia button { padding-left:5.5px; padding-right:5.5px; } }
+@media screen and (min-width:1001px) and (max-width:1424px) { .com-calculo-rapido .topo .topo-linha .nav-guia button { padding-left:5px; padding-right:5px; font-size:.78rem; } }
+@media screen and (min-width:1001px) and (max-width:1345px) { .com-calculo-rapido .topo .topo-linha .nav-guia button { padding-left:4px; padding-right:4px; font-size:.74rem; } }
+</style>
+
 <style id="contadjus-b123-senha">
 /* B123: tela de nova senha. */
 .auth-form[hidden], .auth-forgot[hidden] { display:none; }
@@ -225,6 +289,7 @@
             <!-- Navegação das guias -->
             <div class="topo-linha">
             <nav class="nav-guia no-print" id="navGuias">
+                <button type="button" data-guia="calculo-rapido">Cálculo Rápido</button>
                 <button type="button" class="ativo" data-guia="entradas">1. Entradas</button>
                 <button type="button" data-guia="evolucao-devida">2. Evolução Devida</button>
                 <button type="button" data-guia="beneficios-recebidos">3. Benefícios Recebidos</button>
@@ -244,6 +309,67 @@
         <!-- CORPO PRINCIPAL COM GUIAS -->
         <main class="bg-white p-6 rounded-b-xl shadow-md mb-8 guia-container">
 
+
+            <!-- ============================================================ -->
+            <!-- CÁLCULO RÁPIDO (js/calculo-rapido.js)                         -->
+            <!-- ============================================================ -->
+            <div class="conteudo-guia no-print" id="guia-calculo-rapido">
+                <h2>Cálculo Rápido</h2>
+                <p>A parte preenche o formulário, você escolhe o arquivo aqui e o sistema preenche as guias e calcula.</p>
+                <div class="cr-passos">
+                    <section class="cr-quadro">
+                        <h3>1. Envie o formulário para a parte</h3>
+                        <p>É uma planilha do Excel. A parte preenche só a coluna amarela e devolve o arquivo.</p>
+                        <a class="cr-botao" href="assets/formulario-calculo-rapido.xlsx?v=b127" download="Formulario-calculo-ContadJus.xlsx">Baixar formulário</a>
+                    </section>
+                    <section class="cr-quadro" id="crArea">
+                        <h3>2. Escolha a planilha preenchida</h3>
+                        <p>Você também pode arrastar o arquivo para este quadro. Ele é lido neste computador e não é enviado para a internet.</p>
+                        <input type="file" id="crEntrada" class="so-leitor" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                        <label for="crEntrada" class="cr-botao cr-principal">Escolher planilha</label>
+                    </section>
+                </div>
+                <section class="cr-quadro" style="margin-bottom:16px">
+                    <h3>Regras aplicadas em todo Cálculo Rápido</h3>
+                    <ul class="cr-regras">
+                        <li>Correção e juros: <strong>MC-PREVID-2026</strong></li>
+                        <li>Data de atualização: <strong id="crDataAtualizacao"></strong> (mês anterior ao atual)</li>
+                        <li>Vincendas: <strong>1 parcela anual</strong></li>
+                        <li>Mês do ajuizamento: <strong>integral</strong></li>
+                        <li>13º nas vincendas: <strong>não</strong></li>
+                        <li>Limitar ao teto do Juizado: <strong>sim, 60 salários mínimos</strong></li>
+                        <li>Requisitório: <strong>RPV / Precatório</strong></li>
+                        <li>Prescrição: <strong>5 anos</strong></li>
+                    </ul>
+                </section>
+                <p id="crMensagem" role="alert" hidden></p>
+                <section class="cr-quadro" id="crConferencia" hidden>
+                    <h3>3. Confira e calcule</h3>
+                    <p id="crArquivo"></p>
+                    <p class="cr-resumo" id="crResumo" role="status"></p>
+                    <div id="crEscolhaPessoa" hidden><label for="crPessoa">Resposta de</label><select id="crPessoa"></select></div>
+                    <div class="cr-rolagem">
+                        <table>
+                            <thead><tr><th scope="col">Campo</th><th scope="col">Valor lido</th><th scope="col">Situação</th></tr></thead>
+                            <tbody id="crCorpo"></tbody>
+                        </table>
+                    </div>
+                    <div class="cr-acoes">
+                        <button type="button" class="cr-botao cr-principal" id="crCalcular">Preencher e calcular</button>
+                        <p id="crSubstitui" hidden>O caso que está aberto será substituído.</p>
+                    </div>
+                </section>
+                <section class="cr-quadro" id="crResultado" tabindex="-1" hidden>
+                    <h3 id="crTituloResultado">Cálculo pronto</h3>
+                    <p id="crCaso"></p>
+                    <ul id="crProblemas" role="alert" hidden></ul>
+                    <dl id="crValores"></dl>
+                    <div class="cr-acoes">
+                        <button type="button" class="cr-botao cr-principal" data-ir="relatorios">Ir para Relatórios</button>
+                        <button type="button" class="cr-botao" data-ir="entradas">Conferir as Entradas</button>
+                    </div>
+                </section>
+            </div>
 
             <!-- ============================================================ -->
             <!-- GUIA 1 – ENTRADAS                                             -->
@@ -1820,6 +1946,23 @@ Competência	Principal	Desconto
     </div>
 
     <!-- ============================================================ -->
+    <!-- PALAVRA-CHAVE DO CÁLCULO RÁPIDO (B130)                        -->
+    <!-- ============================================================ -->
+    <!-- Campo de texto, e não de senha, para o navegador não trocar a senha de login salva. -->
+    <dialog id="crChave" aria-labelledby="crChaveTitulo">
+        <form id="crChaveForm" autocomplete="off">
+            <h2 id="crChaveTitulo">Área em desenvolvimento</h2>
+            <label for="crPalavra">Palavra-chave do desenvolvedor</label>
+            <input type="text" id="crPalavra" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="crChaveErro">
+            <p id="crChaveErro" role="alert"></p>
+            <div class="cr-acoes">
+                <button type="button" class="cr-botao" id="crChaveCancelar">Cancelar</button>
+                <button type="submit" class="cr-botao cr-principal" id="crChaveEntrar">Entrar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- ============================================================ -->
     <!-- OVERLAY DE LOGIN (CONTADJUS)                                  -->
     <!-- ============================================================ -->
     <div id="authOverlay" class="auth-overlay auth-visible">
@@ -1894,6 +2037,8 @@ Competência	Principal	Desconto
     <script src="js/requisitorio.js"></script>
     <script src="js/app.js"></script>
     <script src="js/conferencia-indices.js?v=b121"></script>
+    <script src="data/formulario-calculo-rapido.js?v=b127"></script>
+    <script src="js/calculo-rapido.js?v=b130"></script>
     <script src="js/instalar.js?v=b126"></script>
     
     <!-- Lê o retorno do e-mail de senha antes que o Supabase limpe o endereço (B123) -->
