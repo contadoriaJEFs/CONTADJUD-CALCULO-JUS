@@ -56,6 +56,10 @@ function recalcularTudoAutomaticamente() {
     var rmi = document.getElementById('rmi')?.value?.trim() || '';
     var dataFinal = document.getElementById('dataFinal')?.value?.trim() || '';
     var tipoAcao = document.getElementById('tipoAcao')?.value || '';
+    if (tipoAcao === 'condenatoria') {
+        recalcularCondenatoria();
+        return;
+    }
     if (tipoAcao !== 'previdenciaria' || !dib || !rmi || !dataFinal) return;
 
     // Não tente calcular enquanto a DIB ainda estiver sendo digitada.
@@ -95,6 +99,54 @@ function recalcularTudoAutomaticamente() {
     }
 }
 
+// Ações condenatórias: refaz só o que a pessoa já tinha calculado, para o
+// relatório e o requisitório não ficarem com valores antigos. Usa as mesmas
+// funções dos botões das Guias 5 e 6; não contém regra de cálculo.
+var condenatoriaCalculada = { atualizacao: false, demanda: false };
+
+function anotarCondenatoriaCalculada() {
+    if (window.resultadosAtualizacao) condenatoriaCalculada.atualizacao = true;
+    if (window.resultadoAjuizamento) condenatoriaCalculada.demanda = true;
+}
+
+function zerarDemandaCondenatoria() {
+    window.resultadosAjuizamentoAtualizacao = { itens: [], totalOriginal: 0, totalCorrigido: 0, totalJuros: 0, totalSelic: 0, totalAtualizado: 0 };
+    renderizarMemoriaAjuizamento();
+    window.resultadoAjuizamento = {
+        parcelaAjuizamento: 0, valorVencidasAjuizamento: 0, valorVincendas: 0, valorDemandaAjuizamento: 0,
+        salarioMinimoAjuizamento: null, limiteJuizado: null, renunciaAjuizamento: 0, valorAposRenuncia: 0,
+        percentualAcordo: 100, valorAcordo: 0, valorFinal: 0,
+        parcelasVincendas: [], quantidadeParcelasVincendas: 0, composicaoVincendas: []
+    };
+    renderizarFormacaoDemanda();
+    window.resultadoAtualizacaoRenuncia = {};
+    renderizarAtualizacaoValorRenunciado();
+    window.resultadosAjuizamentoAtualizacao = null;
+    window.resultadoAjuizamento = null;
+    window.resultadoAtualizacaoRenuncia = null;
+}
+
+function recalcularCondenatoria() {
+    anotarCondenatoriaCalculada();
+    if (!condenatoriaCalculada.atualizacao || !window.parametrosCorrecaoAtual) return;
+
+    recalculoGlobalEmExecucao = true;
+    try {
+        // Primeiro apaga o resultado anterior: se faltar algum dado, não sobra
+        // valor antigo no relatório nem no requisitório.
+        limparResultadosAtualizacaoPreservandoDiferencas();
+        if (condenatoriaCalculada.demanda) zerarDemandaCondenatoria();
+        importarDiferencasGuia4ParaAtualizacao();
+        calcularAtualizacaoGuia5();
+        if (window.resultadosAtualizacao && condenatoriaCalculada.demanda) calcularFormacaoDemanda();
+        sincronizarRequisitorio();
+    } catch (erro) {
+        console.warn('[RECÁLCULO AUTOMÁTICO]', erro.message || erro);
+    } finally {
+        recalculoGlobalEmExecucao = false;
+    }
+}
+
 window.agendarRecalculoGlobal = agendarRecalculoGlobal;
 window.recalcularTudoAutomaticamente = recalcularTudoAutomaticamente;
 
@@ -103,6 +155,15 @@ window.recalcularTudoAutomaticamente = recalcularTudoAutomaticamente;
 // =====================================================================
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Anota o que já foi calculado antes que a alteração apague o resultado.
+    ['input', 'change'].forEach(tipo => document.addEventListener(tipo, anotarCondenatoriaCalculada, true));
+    // Botões da Guia 4 (lote, colagem, exclusões) também refazem os resultados.
+    document.addEventListener('contadjus:guia4-composicao-alterada', agendarRecalculoGlobal);
+    // Calcular na Guia 5 atualiza a Guia 6 e o requisitório já calculados.
+    document.getElementById('btnCalcularAtualizacao')?.addEventListener('click', () => {
+        if (document.getElementById('tipoAcao')?.value === 'condenatoria') agendarRecalculoGlobal();
+    });
+
     // Navegação
     document.querySelectorAll('.nav-guia button').forEach(btn => {
         btn.addEventListener('click', function(e) {
@@ -565,6 +626,8 @@ function toggleAdicionalPercentual(select) {
 
 function onTipoAcaoChange() {
     const tipo = document.getElementById('tipoAcao').value;
+    // Caso novo ou recém-aberto: nada foi calculado ainda.
+    if (!window.resultadosAtualizacao) condenatoriaCalculada = { atualizacao: false, demanda: false };
     const blocoBeneficio = document.getElementById('blocoBeneficio');
     const msgOutros = document.getElementById('msgOutrosTipos');
     if (tipo === 'previdenciaria') {
@@ -735,28 +798,32 @@ function calcularTermoInicial() {
 
     // Ações Condenatórias em Geral: o marco da prescrição é o ajuizamento.
     // O termo automático é o limite prescricional (ajuizamento - prazo).
-    // Se a prescrição não for aplicada, usa-se o mês do ajuizamento como
-    // referência automática; o cadeado continua permitindo ajuste para
-    // situações específicas.
+    // Se a prescrição não for aplicada, o termo acompanha a primeira
+    // competência informada na Guia 4, para nenhuma parcela ficar de fora; o
+    // cadeado continua permitindo ajuste para situações específicas.
+    if (tipo === 'condenatoria' && !aplicarPrescricao) {
+        definirTermoInicial(window.contadjusAcoesGerais?.primeiraCompetencia() || '', 'automatico');
+        const textoSem = 'Sem prescrição: o termo acompanha a primeira competência informada na Guia 4.';
+        ['statusTermoPrincipal', 'statusTermoBeneficio'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = textoSem;
+        });
+        return;
+    }
     if (tipo === 'condenatoria') {
         const strAjuizamento = document.getElementById('dataAjuizamento')?.value || '';
         const ajuizamentoObj = parseDataFlexivel(strAjuizamento, true);
         if (!ajuizamentoObj) return;
 
         let termoMes = ajuizamentoObj.mes;
-        let termoAno = ajuizamentoObj.ano;
-        if (aplicarPrescricao) {
-            termoAno -= prazo;
-        }
+        let termoAno = ajuizamentoObj.ano - prazo;
 
         const valor = `${String(termoMes).padStart(2,'0')}/${termoAno}`;
         definirTermoInicial(valor, 'automatico');
 
         const status1 = document.getElementById('statusTermoPrincipal');
         const status2 = document.getElementById('statusTermoBeneficio');
-        const texto = aplicarPrescricao
-            ? `Termo calculado pela prescrição: ${prazo} anos antes do ajuizamento.`
-            : 'Termo de referência pelo ajuizamento; ajuste manual se necessário.';
+        const texto = `Termo calculado pela prescrição: ${prazo} anos antes do ajuizamento.`;
         if (status1) status1.textContent = texto;
         if (status2) status2.textContent = texto;
         return;

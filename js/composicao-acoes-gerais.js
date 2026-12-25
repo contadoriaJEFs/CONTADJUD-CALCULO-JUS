@@ -20,11 +20,25 @@
 
     function parseNumero(valor) {
         if (typeof valor === 'number') return isFinite(valor) ? valor : 0;
-        let s = String(valor ?? '').trim();
+        let s = String(valor ?? '').trim().replace(/\u2212/g, '-');
         if (!s) return 0;
-        s = s.replace(/R\$\s?/g, '').replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
+        // Negativo contábil: (200,00) e 200,00-
+        const negativo = /\(.*\d.*\)/.test(s) || /^[^\d]*-/.test(s) || /\d\s*-$/.test(s);
+        s = s.replace(/[^0-9.,]/g, '').replace(/^[.,]+(?=\d+[.,])|[.,]+$/g, '');
+        const virgula = s.lastIndexOf(',');
+        const ponto = s.lastIndexOf('.');
+        if (virgula >= 0 && ponto >= 0) {
+            // Com os dois sinais, o último é o decimal: 1.234,56 e 1,234.56
+            s = virgula > ponto ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+        } else if (virgula >= 0) {
+            s = s.replace(',', '.');
+        } else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) {
+            // Só ponto, em grupos de três algarismos: milhar (1.234 = 1234)
+            s = s.replace(/\./g, '');
+        }
         const n = Number(s);
-        return isFinite(n) ? n : 0;
+        if (!isFinite(n)) return 0;
+        return negativo ? -n : n;
     }
 
     function formatarMoeda(valor) {
@@ -36,6 +50,51 @@
             const valor = parseNumero(linha.valores?.[coluna.id]);
             return total + (coluna.tipo === 'debito' ? -valor : valor);
         }, 0);
+    }
+
+    // Diz se a linha entra na conta e, se não entra, por quê.
+    function situacaoLinha(linha, termoNumero) {
+        if (!String(linha.competencia || '').trim()) return 'sem-competencia';
+        const n = competenciaParaNumero(linha.competencia);
+        if (n === null) return 'invalida';
+        return termoNumero !== null && n < termoNumero ? 'anterior' : 'considerada';
+    }
+
+    function obterTermoNumero() {
+        return competenciaParaNumero(document.getElementById('termoInicialDiferencas')?.value || '');
+    }
+
+    function resumirSituacao() {
+        const termo = obterTermoNumero();
+        const grupos = {};
+        ['considerada', 'anterior', 'sem-competencia', 'invalida'].forEach(g => { grupos[g] = { quantidade: 0, total: 0 }; });
+        estado.linhas.forEach(linha => {
+            const valor = Number(valorLinha(linha).toFixed(2));
+            if (valor === 0) return;
+            const grupo = grupos[situacaoLinha(linha, termo)];
+            grupo.quantidade++;
+            grupo.total += valor;
+        });
+        return grupos;
+    }
+
+    // Primeira competência com valor. É o termo automático quando a prescrição
+    // não se aplica (ver calcularTermoInicial, em app.js).
+    function primeiraCompetencia() {
+        let menor = null;
+        estado.linhas.forEach(linha => {
+            const n = competenciaParaNumero(linha.competencia);
+            if (n === null || Number(valorLinha(linha).toFixed(2)) === 0) return;
+            if (menor === null || n < menor) menor = n;
+        });
+        if (menor === null) return '';
+        return `${String((menor % 12) + 1).padStart(2, '0')}/${Math.floor(menor / 12)}`;
+    }
+
+    function acompanharTermoSemPrescricao() {
+        if (document.getElementById('tipoAcao')?.value !== 'condenatoria') return;
+        if (document.getElementById('aplicarPrescricao')?.value !== 'nao') return;
+        if (typeof calcularTermoInicial === 'function') calcularTermoInicial();
     }
 
     function colunaTemValor(id) {
@@ -70,15 +129,18 @@
                 criterioEl.textContent = 'Termo informado manualmente para este caso específico.';
             } else if (info.aplicar && info.ajuizamento) {
                 criterioEl.textContent = `Prescrição de ${info.prazo} anos, considerada a partir do ajuizamento (${info.ajuizamento}).`;
-            } else if (info.ajuizamento) {
-                criterioEl.textContent = `Termo de referência pelo ajuizamento (${info.ajuizamento}); o campo pode ser ajustado manualmente.`;
+            } else if (!info.aplicar) {
+                criterioEl.textContent = 'Prescrição não aplicada: o termo acompanha a primeira competência informada.';
             } else {
                 criterioEl.textContent = 'Informe o ajuizamento na Guia 1 para calcular o termo automaticamente.';
             }
         }
-        if (avisoEl) avisoEl.textContent = info.termo
+        if (avisoEl) avisoEl.textContent = !info.aplicar && !info.origemManual
+            ? 'Todas as competências informadas entram na atualização e no relatório das diferenças.'
+            : info.termo
             ? `As competências anteriores a ${info.termo} permanecem disponíveis para conferência, mas serão desconsideradas na atualização e no relatório das diferenças.`
             : 'Defina o termo inicial na Guia 1 para que o sistema aplique o limite das diferenças.';
+        atualizarResumo();
     }
 
     function renderizar() {
@@ -123,7 +185,7 @@
                     <input type="checkbox" class="cag-row-select" data-row="${idx}" ${linhasSelecionadas.has(idx) ? 'checked' : ''} aria-label="Selecionar competência ${escapeHtml(linha.competencia || idx + 1)}">
                 </td>
                 <td class="cag-td cag-comp-col">
-                    <input class="cag-cell cag-competencia" value="${escapeHtml(linha.competencia || '')}" placeholder="MM/AAAA" maxlength="7" data-row="${idx}">
+                    <input class="cag-cell cag-competencia" value="${escapeHtml(linha.competencia || '')}" placeholder="MM/AAAA" maxlength="8" title="MM/AAAA. Para o 13º, use 13º/AAAA" data-row="${idx}">
                 </td>
                 ${estado.colunas.map(col => `
                     <td class="cag-td cag-value-col">
@@ -142,15 +204,30 @@
     function atualizarResumo() {
         const el = document.getElementById('cagResumo');
         if (!el) return;
-        const total = estado.linhas.reduce((soma, linha) => soma + valorLinha(linha), 0);
+        const situacao = resumirSituacao();
         const preenchidas = estado.linhas.filter(l => l.competencia || estado.colunas.some(c => String(l.valores?.[c.id] ?? '').trim() !== '')).length;
-        el.textContent = `${preenchidas} competência(s) • ${estado.colunas.length}/6 colunas de composição • Total: R$ ${formatarMoeda(total)}`;
+        el.textContent = `${preenchidas} competência(s) • ${estado.colunas.length}/6 colunas de composição • Total considerado: R$ ${formatarMoeda(situacao.considerada.total)}`;
+
+        const motivos = [
+            ['anterior', 'anterior(es) ao termo inicial'],
+            ['sem-competencia', 'sem competência'],
+            ['invalida', 'com competência inválida, corrija para calcular']
+        ].filter(([g]) => situacao[g].quantidade > 0);
+        if (motivos.length) {
+            const fora = document.createElement('span');
+            fora.id = 'cagForaDaConta';
+            fora.style.cssText = 'display:block;color:#b91c1c;font-weight:600;';
+            fora.textContent = 'Fora da conta: ' + motivos.map(([g, texto]) =>
+                `R$ ${formatarMoeda(situacao[g].total)} (${situacao[g].quantidade} linha(s) ${texto})`).join(' • ');
+            el.appendChild(fora);
+        }
     }
 
     let notificacaoPendente = null;
     function notificarAlteracaoGuia4() {
         clearTimeout(notificacaoPendente);
         notificacaoPendente = setTimeout(() => {
+            acompanharTermoSemPrescricao();
             document.dispatchEvent(new CustomEvent('contadjus:guia4-composicao-alterada'));
         }, 120);
     }
@@ -174,8 +251,10 @@
         // Permite digitar apenas 6 números: 012024 → 01/2024.
         // Se já houver letras ou separador, preserva o conteúdo para permitir
         // formatos como jan/24 na importação/edição.
-        if (/^\d{6}$/.test(texto)) return texto.slice(0, 2) + '/' + texto.slice(2);
         const digitos = texto.replace(/\D/g, '');
+        // 13/2023, 132023 e 13º/2023 são o 13º salário do ano.
+        if (/^13\d{4}$/.test(digitos) && !/[a-z]/i.test(texto)) return '13º/' + digitos.slice(2);
+        if (/^\d{6}$/.test(texto)) return texto.slice(0, 2) + '/' + texto.slice(2);
         if (/^\d{6}$/.test(digitos) && !/[a-z]/i.test(texto)) return digitos.slice(0, 2) + '/' + digitos.slice(2);
         return texto;
     }
@@ -279,14 +358,19 @@
         estado = { colunas, linhas: linhas.length ? linhas : [{ competencia: '', valores: Object.fromEntries(colunas.map(c => [c.id, ''])) }] };
         linhasSelecionadas.clear();
         faixasLote = [{ id: novoId('faixa'), de: '', ate: '', colunaId: colunas[0].id, valor: '' }];
+        acompanharTermoSemPrescricao();
         renderizar();
         renderizarFaixasLote();
     }
 
     function coletarParaAtualizacao() {
-        const termoNumero = competenciaParaNumero(document.getElementById('termoInicialDiferencas')?.value || '');
+        acompanharTermoSemPrescricao();
+        const termoNumero = obterTermoNumero();
         return estado.linhas.map(linha => ({
-            competencia: normalizarCompetencia(linha.competencia) || String(linha.competencia || '').trim(),
+            // Competência não reconhecida segue entre aspas: a Guia 5 recusa o
+            // cálculo e mostra qual é, em vez de calcular a parcela sem correção.
+            competencia: normalizarCompetencia(linha.competencia) ||
+                (String(linha.competencia || '').trim() ? `“${String(linha.competencia).trim()}”` : ''),
             diferenca: Number(valorLinha(linha).toFixed(2))
         })).filter(item => {
             if (!item.competencia || item.diferenca === 0) return false;
@@ -299,19 +383,23 @@
     }
 
     function obterLinhasElegiveisParaCalculo() {
-        const termoNumero = competenciaParaNumero(document.getElementById('termoInicialDiferencas')?.value || '');
-        return estado.linhas.filter(linha => {
-            const compNumero = competenciaParaNumero(linha.competencia);
-            return !!linha.competencia && (termoNumero === null || compNumero === null || compNumero >= termoNumero);
-        });
+        const termoNumero = obterTermoNumero();
+        return estado.linhas.filter(linha => situacaoLinha(linha, termoNumero) === 'considerada');
     }
 
     function normalizarCompetencia(valor) {
         let s = String(valor ?? '').trim().toLowerCase();
         if (!s) return null;
 
+        // 13º salário: 13º/2023, 13/2023, 13o/23, 13º salário/2023, 13º 2023.
+        let m = s.match(/^13\s*[ºª°oa]?\s*(?:sal[aá]rio)?\s*(?:[\/\-]|\s)\s*(\d{4}|\d{2})$/);
+        if (m) {
+            const ano = m[1].length === 2 ? Number(m[1]) + (Number(m[1]) >= 50 ? 1900 : 2000) : Number(m[1]);
+            return `13º/${ano}`;
+        }
+
         // Formatos numéricos comuns: MM/AAAA, MM/AA, MM-AAAA, MM-AA.
-        let m = s.match(/^(\d{1,2})\s*[\/\-]\s*(\d{2}|\d{4})$/);
+        m = s.match(/^(\d{1,2})\s*[\/\-]\s*(\d{2}|\d{4})$/);
         if (m) {
             const mes = Number(m[1]);
             let ano = Number(m[2]);
@@ -337,7 +425,7 @@
             jul: 7, julho: 7, ago: 8, agosto: 8, set: 9, setembro: 9,
             out: 10, outubro: 10, nov: 11, novembro: 11, dez: 12, dezembro: 12
         };
-        m = s.match(/^([a-zçãõ]+)\s*[\/\-]\s*(\d{2}|\d{4})$/);
+        m = s.match(/^([a-zçãõ]+)\.?(?:\s*[\/\-]\s*|\s+de\s+|\s+)(\d{2}|\d{4})$/);
         if (m && meses[m[1]]) {
             let ano = Number(m[2]);
             if (String(m[2]).length === 2) ano += ano >= 50 ? 1900 : 2000;
@@ -350,8 +438,19 @@
     function competenciaParaNumero(comp) {
         const c = normalizarCompetencia(comp);
         if (!c) return null;
-        const [mes, ano] = c.split('/').map(Number);
-        return ano * 12 + (mes - 1);
+        const [mes, ano] = c.split('/');
+        // O 13º vence em dezembro, a mesma regra usada pela Guia 5.
+        return Number(ano) * 12 + (mes === '13º' ? 11 : Number(mes) - 1);
+    }
+
+    // Ordem cronológica, com o 13º logo depois de dezembro e linhas sem
+    // competência reconhecida no fim.
+    function compararLinhas(a, b) {
+        const chave = l => {
+            const n = competenciaParaNumero(l.competencia);
+            return n === null ? Number.MAX_SAFE_INTEGER : n + (/^13º/.test(normalizarCompetencia(l.competencia)) ? 0.5 : 0);
+        };
+        return chave(a) - chave(b);
     }
 
     function gerarCompetencias(de, ate) {
@@ -426,6 +525,7 @@
                 }
             });
             renderizar();
+            notificarAlteracaoGuia4();
         }
         faixasLote.splice(idx, 1);
         renderizarFaixasLote();
@@ -440,6 +540,10 @@
             if (!de && !ate && String(faixa.valor).trim() === '') continue;
             if (!de || !ate) {
                 alert(`Preenchimento em lote — faixa ${i + 1}: informe corretamente as competências inicial e final.`);
+                return;
+            }
+            if (/^13º/.test(de) || /^13º/.test(ate)) {
+                alert(`Preenchimento em lote — faixa ${i + 1}: use competências mensais. O 13º é digitado direto na tabela, como 13º/AAAA.`);
                 return;
             }
             const competencias = gerarCompetencias(de, ate);
@@ -485,17 +589,11 @@
         });
 
         // Mantém a tabela em ordem cronológica, deixando a linha vazia por último.
-        estado.linhas.sort((a, b) => {
-            const na = competenciaParaNumero(a.competencia);
-            const nb = competenciaParaNumero(b.competencia);
-            if (na === null && nb === null) return 0;
-            if (na === null) return 1;
-            if (nb === null) return -1;
-            return na - nb;
-        });
+        estado.linhas.sort(compararLinhas);
 
         renderizar();
         renderizarFaixasLote();
+        notificarAlteracaoGuia4();
     }
 
     // ================================================================
@@ -516,7 +614,7 @@
         const primeira = matriz[0];
         const pareceCabecalho = primeira.some(v => {
             const n = String(v).trim();
-            return n !== '' && !normalizarCompetencia(n) && !/^[-+]?\s*R?\$?\s*[\d.,]+$/.test(n);
+            return n !== '' && !normalizarCompetencia(n) && !/^[-+(]*\s*R?\$?\s*[-(]?\s*[\d.,]+\s*[-)]?$/.test(n);
         });
         const cabecalhos = pareceCabecalho ? primeira : primeira.map((_, i) => `Coluna ${i + 1}`);
         const dados = pareceCabecalho ? matriz.slice(1) : matriz;
@@ -557,6 +655,31 @@
             ${opcoesColunas}
             <option value="novo:credito" ${mapeamento === 'novo:credito' ? 'selected' : ''}>Criar nova coluna — Crédito (+)</option>
             <option value="novo:debito" ${mapeamento === 'novo:debito' ? 'selected' : ''}>Criar nova coluna — Débito (−)</option>`;
+    }
+
+    // Aponta, antes de aplicar, as linhas coladas que não entram ou que se repetem.
+    function conferirImportacao(info, destinos) {
+        const idxComp = destinos.indexOf('competencia');
+        const naoReconhecidas = [];
+        const contagem = new Map();
+        if (idxComp >= 0) info.dados.forEach((reg, i) => {
+            const comp = normalizarCompetencia(reg[idxComp]);
+            if (comp) contagem.set(comp, (contagem.get(comp) || 0) + 1);
+            else naoReconhecidas.push(`linha ${i + 1 + (info.temCabecalho ? 1 : 0)}: "${String(reg[idxComp]).trim() || 'em branco'}"`);
+        });
+        const repetidas = [...contagem].filter(([, n]) => n > 1).map(([c, n]) => `${c} (${n} vezes)`);
+        const listar = l => l.slice(0, 8).join('; ') + (l.length > 8 ? `; e mais ${l.length - 8}` : '');
+        const avisos = [];
+        if (naoReconhecidas.length) avisos.push(`${naoReconhecidas.length} linha(s) NÃO serão importadas, porque a competência não foi reconhecida: ${listar(naoReconhecidas)}.`);
+        if (repetidas.length) avisos.push(`Competência(s) repetida(s), que terão os valores SOMADOS: ${listar(repetidas)}.`);
+        return { avisos, reconhecidas: contagem.size };
+    }
+
+    function mostrarAvisosImportacao() {
+        const el = document.getElementById('cagImportAvisos');
+        if (!el || !importacaoPlanilha) return;
+        const { avisos } = conferirImportacao(importacaoPlanilha.info, importacaoPlanilha.mapeamentos);
+        el.innerHTML = avisos.map(a => `<p style="margin:0 0 6px;color:#b91c1c;font-size:12px;font-weight:600;">${escapeHtml(a)}</p>`).join('');
     }
 
     function abrirImportacaoPlanilha() {
@@ -605,6 +728,7 @@
         importacaoPlanilha = { info, mapeamentos, texto: ta.value };
         area.innerHTML = `
             <div class="cag-import-summary"><strong>${info.dados.length} linha(s)</strong> • <strong>${info.qtdColunas} coluna(s)</strong> reconhecida(s)${info.temCabecalho ? ' • cabeçalho identificado' : ' • sem cabeçalho'} • revise o destino antes de aplicar</div>
+            <div id="cagImportAvisos" role="status"></div>
             <div class="cag-import-map">${info.cabecalhos.map((nome, i) => `
                 <div class="cag-import-map-row">
                     <div class="cag-import-col-source"><strong>Coluna ${i + 1}</strong><span>${escapeHtml(nome)}</span></div>
@@ -614,6 +738,7 @@
                 </div>`).join('')}</div>
             <div class="cag-import-table-wrap"><table class="cag-import-table"><thead><tr>${info.cabecalhos.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${info.dados.slice(0, 8).map(l => `<tr>${l.map(v => `<td>${escapeHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>${info.dados.length > 8 ? '<small>Prévia limitada às primeiras 8 linhas.</small>' : ''}</div>`;
         acao.disabled = false;
+        mostrarAvisosImportacao();
     }
 
     function aplicarImportacaoPlanilha() {
@@ -622,8 +747,13 @@
         const destinos = selects.map(s => s.value);
         const competenciaCount = destinos.filter(v => v === 'competencia').length;
         if (competenciaCount !== 1) { alert('Selecione exatamente uma coluna como Competência.'); return; }
+        const colunasRepetidas = destinos.filter((d, i) => d.startsWith('coluna:') && destinos.indexOf(d) !== i);
+        if (colunasRepetidas.length) { alert('Duas colunas coladas apontam para a mesma coluna da composição. Escolha um destino para cada uma.'); return; }
         const novos = destinos.filter(v => v === 'novo:credito' || v === 'novo:debito').length;
         if (estado.colunas.length + novos > MAX_COLUNAS) { alert(`A importação criaria ${novos} nova(s) coluna(s), mas o limite é de 6 colunas de composição.`); return; }
+        const conferencia = conferirImportacao(importacaoPlanilha.info, destinos);
+        if (!conferencia.reconhecidas) { alert('Nenhuma competência foi reconhecida nos dados colados. Use MM/AAAA ou 13º/AAAA.'); return; }
+        if (conferencia.avisos.length && !confirm(conferencia.avisos.join('\n\n') + '\n\nImportar assim mesmo?')) return;
 
         const nomesNovos = {};
         let novaColunaIndex = 0;
@@ -642,6 +772,7 @@
 
         const idxComp = destinos.indexOf('competencia');
         const mapa = new Map(estado.linhas.map(l => [normalizarCompetencia(l.competencia), l]).filter(([k]) => k));
+        const jaImportadas = new Set();
         importacaoPlanilha.info.dados.forEach(reg => {
             const comp = normalizarCompetencia(reg[idxComp]);
             if (!comp) return;
@@ -654,13 +785,17 @@
             destinos.forEach((d, i) => {
                 const colId = d.startsWith('coluna:') ? d.slice(7) : ((d === 'novo:credito' || d === 'novo:debito') ? nomesNovos[i] : null);
                 if (!colId || d === 'competencia' || d === 'ignorar' || d === 'ignorar-total') return;
-                linha.valores[colId] = String(reg[i] ?? '').trim();
+                const colado = String(reg[i] ?? '').trim();
+                if (!jaImportadas.has(comp)) linha.valores[colId] = colado;
+                else if (colado !== '') linha.valores[colId] = formatarMoeda(parseNumero(linha.valores[colId]) + parseNumero(colado));
                 linha.fontes[colId] = 'planilha';
             });
+            jaImportadas.add(comp);
         });
-        estado.linhas.sort((a, b) => (competenciaParaNumero(a.competencia) ?? Infinity) - (competenciaParaNumero(b.competencia) ?? Infinity));
+        estado.linhas.sort(compararLinhas);
         renderizar();
         renderizarFaixasLote();
+        notificarAlteracaoGuia4();
         importacaoPlanilha = null;
         const ta = document.getElementById('cagPlanilhaTexto');
         if (ta) ta.value = '';
@@ -847,6 +982,7 @@
                     col.tipo = e.target.value === 'debito' ? 'debito' : 'credito';
                     renderizar();
                     renderizarFaixasLote();
+                    notificarAlteracaoGuia4();
                 }
             }
         });
@@ -867,6 +1003,7 @@
         document.getElementById('cagPlanilhaPrevia')?.addEventListener('change', e => {
             if (e.target.classList.contains('cag-import-destino') && importacaoPlanilha) {
                 importacaoPlanilha.mapeamentos[Number(e.target.dataset.importCol)] = e.target.value;
+                mostrarAvisosImportacao();
             }
         });
         document.getElementById('btnCagTutorial')?.addEventListener('click', mostrarTutorial);
@@ -884,6 +1021,9 @@
         definirDados,
         coletarParaAtualizacao,
         obterLinhasElegiveisParaCalculo,
+        lerValor: parseNumero,
+        primeiraCompetencia,
+        acompanharTermoSemPrescricao,
         atualizarPainelTermoInicial,
         temDados: () => estado.linhas.some(l => l.competencia || Object.values(l.valores || {}).some(v => String(v).trim() !== '')),
         obterColunasComDados: () => estado.colunas.filter(c => colunaTemValor(c.id))
@@ -908,6 +1048,7 @@ function atualizarModoGuia4AcoesGerais() {
 
     if (geral && window.contadjusAcoesGerais) {
         window.contadjusAcoesGerais.inicializar();
+        window.contadjusAcoesGerais.acompanharTermoSemPrescricao();
         window.contadjusAcoesGerais.renderizar();
     }
 }

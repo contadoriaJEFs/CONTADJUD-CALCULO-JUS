@@ -1025,24 +1025,11 @@ function gerarSecaoComposicaoAcoesGeraisRelatorioProfissional(continuaEmNovaPagi
     const dados = api?.obterDados?.();
     const colunas = api?.obterColunasComDados?.() || [];
     const todasLinhas = Array.isArray(dados?.linhas) ? dados.linhas.filter(l => String(l.competencia || '').trim()) : [];
-    const compNumero = (v) => {
-        const m = String(v || '').trim().match(/^(\d{1,2})\/(\d{4})$/);
-        return m ? Number(m[2]) * 12 + Number(m[1]) - 1 : null;
-    };
-    const termoNumero = compNumero(document.getElementById('termoInicialDiferencas')?.value);
-    const linhas = todasLinhas.filter(l => {
-        const n = compNumero(l.competencia);
-        return termoNumero === null || n === null || n >= termoNumero;
-    });
+    // As mesmas linhas e a mesma leitura de valores usadas na atualização.
+    const linhas = api?.obterLinhasElegiveisParaCalculo?.() || [];
     const linhasDesconsideradas = todasLinhas.length - linhas.length;
     const fmt = (v) => relatorioValorMoeda(v);
-    const parse = (v) => {
-        if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
-        const t = String(v ?? '').trim();
-        if (!t) return 0;
-        const n = Number(t.replace(/R\$\s*/g, '').replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, ''));
-        return Number.isFinite(n) ? n : 0;
-    };
+    const parse = v => api.lerValor(v);
     const totalDaLinha = l => colunas.reduce((x, c) => x + (c.tipo === 'debito' ? -parse(l.valores?.[c.id]) : parse(l.valores?.[c.id])), 0);
     if (!linhas.length) {
         return rpSecao(titulo, rpNota('Não há competências preenchidas na composição das parcelas.'));
@@ -1056,7 +1043,7 @@ function gerarSecaoComposicaoAcoesGeraisRelatorioProfissional(continuaEmNovaPagi
             ['Colunas com dados', colunas.length]
         ])}
         ${rpDestaque('Total devido', `R$ ${fmt(total)}`)}
-        ${linhasDesconsideradas > 0 ? rpNota(`${linhasDesconsideradas} competência(s) anterior(es) ao termo inicial foram desconsiderada(s) do resultado, embora permaneçam na composição para conferência.`) : ''}
+        ${linhasDesconsideradas > 0 ? rpNota(`${linhasDesconsideradas} competência(s) anterior(es) ao termo inicial ou não reconhecida(s) foram desconsiderada(s) do resultado, embora permaneçam na composição para conferência.`) : ''}
         <h3>COMPOSIÇÃO DAS PARCELAS</h3>
         ${rpTabela([
             { t: 'Comp.', tipo: 'txt' },
