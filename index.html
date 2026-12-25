@@ -20,7 +20,7 @@
     <!-- Tailwind CSS (CDN) para interface responsiva -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- Estilos personalizados -->
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=b135">
     <!-- CSS de Autenticação (ContadJus) -->
     <link rel="stylesheet" href="css/auth.css">
 
@@ -782,61 +782,42 @@ html:not(.com-calculo-rapido) #navGuias [data-guia="calculo-rapido"], html:not(.
                 <!-- ======================================================== -->
                 <div id="composicaoAcoesGerais" class="hidden cag-container">
                     <div class="cag-topbar">
-                        <div>
-                            <h3 class="cag-title">Composição das Parcelas</h3>
-                            <p class="cag-subtitle">Informe os valores que compõem cada competência. Créditos somam e débitos subtraem.</p>
-                        </div>
+                        <h3 class="cag-title">Composição das parcelas</h3>
                         <button type="button" id="btnCagTutorial" class="cag-help">Como funciona?</button>
                     </div>
                     <div id="cagTermoInicialPainel" class="cag-termo-panel hidden">
-                        <div class="cag-termo-main">
-                            <span class="cag-termo-label">Termo inicial das diferenças</span>
-                            <strong data-cag-termo>Não definido</strong>
-                        </div>
-                        <div class="cag-termo-detail" data-cag-criterio>
-                            O termo será informado conforme os parâmetros da Guia 1.
-                        </div>
-                        <div class="cag-termo-warning" data-cag-aviso>
-                            As competências anteriores ao termo serão desconsideradas na atualização e no relatório.
+                        <span class="cag-termo-main">Termo inicial das diferenças: <strong data-cag-termo>Não definido</strong>.</span>
+                        <span data-cag-criterio>O termo será informado conforme os parâmetros da Guia 1.</span>
+                        <div data-cag-aviso>As competências anteriores ao termo serão desconsideradas na atualização e no relatório.</div>
+                    </div>
+
+                    <!-- Preenchimento em lote: fica antes da tabela. -->
+                    <div class="cag-lote-box">
+                        <div class="cag-lote-head"><strong>Preenchimento em lote</strong>Cria as competências do período com o mesmo valor mensal.</div>
+                        <div id="cagFaixasLote" class="cag-faixas-lote"></div>
+                        <div class="cag-lote-actions">
+                            <button type="button" id="btnCagAplicarLote" class="cag-btn cag-btn-primary">Preencher automaticamente</button>
+                            <button type="button" id="btnCagAdicionarFaixa" class="cag-btn">+ Faixa</button>
+                            <button type="button" id="btnCagImportarPlanilha" class="cag-btn">Colar dados da planilha</button>
                         </div>
                     </div>
 
                     <div class="cag-toolbar">
-                        <button type="button" id="btnCagAdicionarLinha" class="cag-btn cag-btn-primary">+ Competência</button>
+                        <button type="button" id="btnCagAdicionarLinha" class="cag-btn">+ Competência</button>
+                        <button type="button" id="btnCagAdicionarColuna" class="cag-btn">+ Coluna</button>
                         <button type="button" id="btnCagRemoverLinha" class="cag-btn">− Última competência</button>
                         <button type="button" id="btnCagRemoverSelecionadas" class="cag-btn cag-btn-danger" disabled>Excluir selecionadas</button>
-                        <button type="button" id="btnCagAdicionarColuna" class="cag-btn">+ Coluna</button>
-                        <span id="cagResumo" class="cag-summary">1 competência(s) • 1/6 colunas de composição • Total: R$ 0,00</span>
+                        <div id="cagResumo" class="cag-summary"></div>
                     </div>
 
-                    <!-- Preenchimento em lote: fica antes da tabela/cabeçalho. -->
-                    <div class="cag-lote-box">
-                        <div class="cag-lote-head">
-                            <div>
-                                <strong>Preenchimento em lote</strong>
-                                <span>Informe uma ou várias faixas de competência e o valor mensal. As competências serão criadas e preenchidas automaticamente.</span>
-                            </div>
-                            <div class="cag-lote-head-actions">
-                                <button type="button" id="btnCagAdicionarFaixa" class="cag-btn">+ Faixa</button>
-                            </div>
-                        </div>
-                        <div id="cagFaixasLote" class="cag-faixas-lote"></div>
-                        <div class="cag-lote-actions">
-                            <div class="cag-lote-actions-left">
-                                <span>Você pode usar valores diferentes em cada faixa e em colunas diferentes.</span>
-                                <button type="button" id="btnCagImportarPlanilha" class="cag-btn cag-btn-planilha">📋 Colar dados da planilha</button>
-                            </div>
-                            <button type="button" id="btnCagAplicarLote" class="cag-btn cag-btn-primary">Preencher automaticamente</button>
-                        </div>
-                    </div>
-
+                    <p class="cag-guide">Em cada linha, digite o mês e o valor. No título da coluna, mude o nome e escolha se ela soma (crédito) ou subtrai (débito).</p>
                     <div class="cag-table-wrap">
                         <table id="tabelaComposicaoAcoesGerais" class="cag-table">
                             <thead></thead>
                             <tbody></tbody>
                         </table>
                     </div>
-                    <p class="cag-footnote">O <strong>Total Devido</strong> é automático e não pode ser editado. A composição será consolidada por competência para a etapa de atualização.</p>
+                    <p class="cag-footnote">O total devido é automático: créditos menos débitos.</p>
                 </div>
 
                 <!-- BLOCO COMPETÊNCIAS MODIFICADAS (Central de Alterações) -->
@@ -1908,7 +1889,7 @@ Competência	Principal	Desconto
                     <ul>
                         <li>O nome da coluna pode ser editado diretamente no cabeçalho.</li>
                         <li>Defina a coluna como <strong>Crédito (+)</strong> ou <strong>Débito (−)</strong>.</li>
-                        <li>Azul suave indica Crédito; vermelho suave indica Débito.</li>
+                        <li>Os valores das colunas de Débito aparecem em vermelho.</li>
                         <li>Os valores das células podem ser digitados ou colados.</li>
                         <li>Para o 13º, digite <strong>13º/AAAA</strong> na competência. Ele é atualizado a partir de dezembro.</li>
                     </ul>
@@ -2031,7 +2012,7 @@ Competência	Principal	Desconto
     <script src="js/motor-evolucao.js?v=b121"></script>
     <script src="js/beneficios-recebidos.js"></script>
     <script src="js/diferencas.js?v=b133"></script>
-    <script src="js/composicao-acoes-gerais.js?v=b134"></script>
+    <script src="js/composicao-acoes-gerais.js?v=b135"></script>
     <script src="js/json.js?v=b131"></script>
     <script src="js/relatorios.js?v=b134"></script>
     <script src="js/admin-encadeamentos.js"></script>

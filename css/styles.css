@@ -3409,204 +3409,105 @@
 }
 
 /* =====================================================================
-   CONTADJUS 2.0A — COMPOSIÇÃO DAS PARCELAS / AÇÕES CONDENATÓRIAS
-   Escopo exclusivo: #composicaoAcoesGerais
+   COMPOSIÇÃO DAS PARCELAS / AÇÕES CONDENATÓRIAS (B135)
+   Escopo exclusivo: #composicaoAcoesGerais e suas janelas
    ===================================================================== */
-.cag-container { margin-top: 4px; }
-.cag-topbar { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:12px; }
-.cag-title { margin:0; font-size:16px; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.04em; }
-.cag-subtitle { margin:4px 0 0; font-size:12px; color:#64748b; }
-.cag-help { border:1px solid #cbd5e1; background:#f8fafc; color:#334155; border-radius:6px; padding:7px 11px; font-size:12px; font-weight:600; cursor:pointer; }
+.cag-container { margin-top:4px; }
+.cag-topbar { display:flex; justify-content:space-between; align-items:baseline; gap:16px; margin-bottom:6px; }
+.cag-title { margin:0; font-size:18px; font-weight:700; color:#002b66; }
+.cag-help { flex:none; border:0; background:none; color:#0a4088; padding:4px 0; font-size:13px; font-weight:600; cursor:pointer; }
+.cag-help:hover { text-decoration:underline; }
+
+.cag-termo-panel { margin:0 0 22px; font-size:13px; line-height:1.55; color:#475569; }
+.cag-termo-panel.hidden { display:none; }
+.cag-termo-main strong { color:#002b66; font-variant-numeric:tabular-nums; }
+
+.cag-btn { border:1px solid #cbd5e1; background:#fff; color:#1e293b; border-radius:6px; min-height:34px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer; }
+.cag-btn:hover { background:#f1f5f9; }
+.cag-btn-primary { background:#002b66; color:#fff; border-color:#002b66; }
+.cag-btn-primary:hover { background:#0a4088; }
+.cag-btn-danger { color:#b91c1c; border-color:#fecaca; }
+.cag-btn-danger:hover { background:#fef2f2; }
+.cag-btn-danger:disabled { display:none; }
+
+#composicaoAcoesGerais :is(button, input, select):focus-visible { outline:2px solid #00a8b5; outline-offset:1px; }
+
+/* Preenchimento em lote */
+#composicaoAcoesGerais .cag-lote-box { margin:0 0 26px; padding:16px 0 0; border-top:1px solid #dbe3ee; }
+#composicaoAcoesGerais .cag-lote-head { margin-bottom:10px; font-size:13px; color:#64748b; }
+#composicaoAcoesGerais .cag-lote-head strong { margin-right:8px; font-size:14px; color:#1e293b; }
+#composicaoAcoesGerais .cag-faixas-lote { display:flex; flex-direction:column; gap:10px; }
+#composicaoAcoesGerais .cag-lote-row { display:grid; grid-template-columns:110px 110px minmax(150px, 260px) 140px 150px 34px; align-items:end; gap:12px; }
+#composicaoAcoesGerais .cag-lote-field label { display:block; margin:0 0 4px; font-size:12px; font-weight:600; color:#475569; }
+/* Da segunda faixa em diante, os rótulos continuam só para leitores de tela. */
+#composicaoAcoesGerais .cag-lote-row + .cag-lote-row label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+#composicaoAcoesGerais .cag-lote-input { width:100%; height:34px; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:#0f172a; padding:5px 9px; font-size:13px; }
+#composicaoAcoesGerais .cag-lote-valor-input { text-align:right; font-variant-numeric:tabular-nums; }
+#composicaoAcoesGerais .cag-lote-remover { height:34px; }
+#composicaoAcoesGerais .cag-lote-remover:disabled { visibility:hidden; }
+#composicaoAcoesGerais .cag-lote-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+
+/* Barra e tabela */
 .cag-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
-.cag-btn { border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:6px; padding:7px 11px; font-size:12px; font-weight:600; cursor:pointer; }
-.cag-btn:hover,.cag-help:hover { background:#f1f5f9; }
-.cag-btn-primary { background:#2563eb; color:#fff; border-color:#2563eb; }
-.cag-btn-primary:hover { background:#1d4ed8; }
-.cag-summary { margin-left:auto; font-size:12px; color:#64748b; }
+.cag-summary { margin-left:auto; text-align:right; font-size:13px; line-height:1.45; color:#64748b; }
+.cag-summary strong { margin-left:10px; white-space:nowrap; font-size:16px; color:#002b66; font-variant-numeric:tabular-nums; }
 .cag-table-wrap { overflow:auto; border:1px solid #cbd5e1; border-radius:8px; background:#fff; }
-.cag-table { width:100%; border-collapse:collapse; min-width:760px; font-size:13px; }
-.cag-th { background:#002b66; color:#fff; border:1px solid #002b66; padding:7px 8px; vertical-align:middle; }
-.cag-td { border:1px solid #cbd5e1; padding:5px 6px; background:#fff; }
-.cag-table tbody tr:nth-child(even) .cag-td { background:#f1f5f9; }
-.cag-comp-col { min-width:110px; width:120px; }
-.cag-select-col { width:42px; min-width:42px; text-align:center; }
-.cag-row-actions-col { width:58px; min-width:58px; text-align:center; }
-.cag-select-col input[type="checkbox"] { width:15px; height:15px; cursor:pointer; accent-color:#2563eb; }
-.cag-remove-row { width:28px; height:28px; border:1px solid #fecaca; border-radius:5px; background:#fff; color:#dc2626; font-size:18px; line-height:24px; cursor:pointer; }
-.cag-remove-row:hover { background:#fef2f2; border-color:#fca5a5; }
-.cag-btn-danger { color:#b91c1c; border-color:#fecaca; background:#fff; }
-.cag-btn-danger:hover:not(:disabled) { background:#fef2f2; }
-.cag-btn-danger:disabled { opacity:.45; cursor:default; }
-.cag-value-col { min-width:150px; }
-.cag-total-col { min-width:135px; width:145px; }
-.cag-header-editor { display:flex; flex-direction:column; gap:5px; }
-.cag-column-name { width:100%; min-width:100px; border:1px solid rgba(255,255,255,.45); border-radius:4px; background:#fff; color:#1e293b; padding:4px 5px; font-size:12px; font-weight:700; }
-.cag-column-controls { display:flex; gap:5px; align-items:center; }
-.cag-column-type { flex:1; min-width:105px; border:1px solid rgba(255,255,255,.45); border-radius:4px; background:#fff; color:#334155; padding:3px 4px; font-size:11px; }
-.cag-remove-col { width:24px; height:24px; border:1px solid rgba(255,255,255,.45); border-radius:4px; background:transparent; color:#fff; font-size:17px; line-height:18px; cursor:pointer; }
-.cag-remove-col:hover { background:rgba(255,255,255,.15); }
-.cag-cell { width:100%; border:1px solid transparent; border-radius:4px; background:transparent; color:#0f172a; padding:7px 6px; font-size:13px; box-sizing:border-box; }
-.cag-cell:focus { outline:none; border-color:#60a5fa; background:#fff; box-shadow:0 0 0 1px #60a5fa; }
-.cag-valor { text-align:right; font-variant-numeric:tabular-nums; }
-.cag-competencia { text-align:center; }
-.cag-total-cell { text-align:right; font-weight:700; color:#0f172a; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.cag-footnote { margin:9px 0 0; font-size:11px; color:#64748b; }
-@media (max-width:700px) { .cag-topbar { flex-direction:column; } .cag-summary { margin-left:0; width:100%; } }
+.cag-table, .cag-table :is(input, select) { font-family:inherit; }
+.cag-table { width:100%; border-collapse:collapse; font-size:13px; }
+.cag-th { background:#002b66; color:#fff; padding:8px 10px; font-size:13px; font-weight:600; vertical-align:middle; }
+.cag-td { border-top:1px solid #e2e8f0; padding:4px 10px; background:#fff; }
+.cag-table tbody tr:nth-child(even) .cag-td { background:#f8fafc; }
+.cag-table tbody tr:first-child .cag-td { border-top:0; }
+.cag-select-col { width:44px; min-width:44px; text-align:center; cursor:pointer; user-select:none; }
+.cag-select-col input[type="checkbox"] { width:15px; height:15px; cursor:pointer; vertical-align:middle; accent-color:#002b66; }
+.cag-th.cag-select-col input[type="checkbox"] { accent-color:#00a8b5; }
+.cag-comp-col { width:130px; min-width:110px; text-align:left; }
+.cag-value-col { width:280px; min-width:235px; }
+.cag-total-col { width:170px; min-width:140px; text-align:right; }
+/* Sem largura fixa: absorve a sobra, e os campos ficam juntos à esquerda. */
+.cag-row-actions-col { min-width:44px; text-align:left; }
 
-/* =====================================================================
-   CONTADJUS 2.0A — MELHORIAS BLOCO 1: LOTE + IDENTIDADE CRÉDITO/DÉBITO
-   Escopo exclusivo: #composicaoAcoesGerais
-   ===================================================================== */
-#composicaoAcoesGerais .cag-lote-box {
-    border: 1px solid #dbe3ee;
-    background: #f8fafc;
-    border-radius: 8px;
-    padding: 10px;
-    margin: 0 0 12px;
-}
-#composicaoAcoesGerais .cag-lote-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 8px;
-}
-#composicaoAcoesGerais .cag-lote-head strong {
-    display: block;
-    font-size: 12px;
-    color: #334155;
-    text-transform: uppercase;
-    letter-spacing: .03em;
-}
-#composicaoAcoesGerais .cag-lote-head span,
-#composicaoAcoesGerais .cag-lote-actions span {
-    display: block;
-    margin-top: 2px;
-    font-size: 11px;
-    color: #64748b;
-}
+/* Cabeçalho da coluna: nome e sinal na mesma linha, sobre o azul.
+   O lápis e o tracejado mostram que o nome pode ser mudado. */
+.cag-header-editor { display:flex; align-items:center; justify-content:flex-end; gap:4px; }
+.cag-column-name, .cag-column-type { box-sizing:border-box; height:28px; border:1px solid transparent; border-radius:5px; background-color:transparent; color:#fff; }
+.cag-column-name { flex:0 1 115px; width:115px; min-width:80px; border-bottom:1px dashed rgba(255,255,255,.6); border-radius:0; padding:2px 6px; text-align:right; font-size:13px; font-weight:600; text-overflow:ellipsis; }
+.cag-column-type { flex:none; border-color:rgba(255,255,255,.35); padding:2px 4px; font-size:12px; color:#cfe0f5; cursor:pointer; }
+.cag-column-edit { flex:none; width:22px; padding:0; height:28px; border:0; background:transparent; color:#cfe0f5; font-size:14px; cursor:pointer; }
+.cag-column-edit:hover { color:#fff; }
+.cag-column-name:hover, .cag-column-type:hover { border-color:rgba(255,255,255,.45); }
+.cag-column-name:focus { background-color:#fff; color:#0f172a; }
+.cag-column-type option { background:#fff; color:#0f172a; }
 
-#composicaoAcoesGerais .cag-lote-head-actions {
-    display:flex;
-    align-items:center;
-    gap:7px;
-    flex-wrap:wrap;
-}
-#composicaoAcoesGerais .cag-lote-sinal { min-width:125px; }
-#composicaoAcoesGerais .cag-lote-sinal .cag-lote-input { font-weight:600; }
+.cag-remove-col, .cag-remove-row, #composicaoAcoesGerais .cag-lote-remover { flex:none; width:28px; height:28px; border:0; border-radius:5px; background:transparent; font-size:18px; line-height:1; cursor:pointer; }
+.cag-remove-col { color:#cfe0f5; }
+.cag-remove-col:hover { background:rgba(255,255,255,.18); color:#fff; }
+.cag-remove-row, #composicaoAcoesGerais .cag-lote-remover { color:#64748b; }
+.cag-remove-row:hover, #composicaoAcoesGerais .cag-lote-remover:hover { background:#fee2e2; color:#b91c1c; }
 
-#composicaoAcoesGerais .cag-faixas-lote {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-#composicaoAcoesGerais .cag-lote-row {
-    display: grid;
-    grid-template-columns: minmax(95px, 1fr) auto minmax(95px, 1fr) minmax(135px, 1.15fr) minmax(125px, 1fr) minmax(120px, 1fr) 28px;
-    align-items: end;
-    gap: 7px;
-    padding: 7px;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    background: #fff;
-}
-#composicaoAcoesGerais .cag-lote-field label {
-    display: block;
-    margin: 0 0 3px;
-    font-size: 10px;
-    font-weight: 700;
-    color: #64748b;
-    text-transform: uppercase;
-}
-#composicaoAcoesGerais .cag-lote-input {
-    width: 100%;
-    min-height: 30px;
-    box-sizing: border-box;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    background: #fff;
-    color: #0f172a;
-    padding: 5px 7px;
-    font-size: 12px;
-}
-#composicaoAcoesGerais .cag-lote-input:focus {
-    outline: none;
-    border-color: #60a5fa;
-    box-shadow: 0 0 0 1px #60a5fa;
-}
-#composicaoAcoesGerais .cag-lote-separador {
-    padding-bottom: 7px;
-    font-size: 11px;
-    color: #64748b;
-}
-#composicaoAcoesGerais .cag-lote-remover {
-    width: 28px;
-    height: 30px;
-    border: 1px solid #fecaca;
-    border-radius: 5px;
-    background: #fff;
-    color: #b91c1c;
-    font-size: 17px;
-    line-height: 1;
-    cursor: pointer;
-}
-#composicaoAcoesGerais .cag-lote-remover:hover:not(:disabled) { background: #fef2f2; }
-#composicaoAcoesGerais .cag-lote-remover:disabled { opacity: .35; cursor: default; }
-#composicaoAcoesGerais .cag-lote-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 8px;
-}
-#composicaoAcoesGerais .cag-lote-actions span { margin: 0; }
+.cag-cell { display:block; width:100%; height:32px; box-sizing:border-box; border:1px solid #dbe3ee; border-radius:5px; background:#fff; color:#0f172a; padding:4px 8px; font-size:13px; font-variant-numeric:tabular-nums; }
+.cag-cell::placeholder { color:#94a3b8; }
+.cag-cell:hover { border-color:#94a3b8; }
+.cag-table .cag-cell:focus { border-color:#00a8b5; background:#fff; }
+.cag-competencia { max-width:96px; }
+.cag-valor { max-width:150px; margin-left:auto; text-align:right; }
+.cag-cell-debito { color:#b91c1c; }
+.cag-total-cell { font-weight:700; color:#0f172a; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#composicaoAcoesGerais tbody tr.cag-row-selected .cag-td { background:#dbeafe; }
+.cag-guide { margin:0 0 10px; font-size:13px; line-height:1.55; color:#475569; }
+.cag-footnote { margin:8px 0 0; font-size:12px; color:#64748b; }
 
-/* Crédito: azul muito suave. Débito: vermelho muito suave. */
-#composicaoAcoesGerais .cag-cell-credito {
-    background: #eff6ff;
-}
-#composicaoAcoesGerais .cag-cell-debito {
-    background: #fef2f2;
-}
-#composicaoAcoesGerais .cag-cell-credito:focus {
-    background: #e8f2ff;
-}
-#composicaoAcoesGerais .cag-cell-debito:focus {
-    background: #feeaea;
-}
-
-@media (max-width: 900px) {
-    #composicaoAcoesGerais .cag-lote-row {
-        grid-template-columns: repeat(2, minmax(130px, 1fr)) 28px;
-    }
-    #composicaoAcoesGerais .cag-lote-separador { display: none; }
-    #composicaoAcoesGerais .cag-lote-actions { align-items: flex-end; flex-direction: column; }
+@media (max-width:900px) {
+    #composicaoAcoesGerais .cag-lote-row { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    #composicaoAcoesGerais .cag-lote-row + .cag-lote-row { padding-top:10px; border-top:1px solid #e2e8f0; }
+    #composicaoAcoesGerais .cag-lote-row + .cag-lote-row label { position:static; width:auto; height:auto; clip-path:none; }
+    .cag-summary { width:100%; margin-left:0; text-align:left; }
 }
 
 /* =====================================================================
    CONTADJUS 2.0A — IMPORTAÇÃO DE DADOS POR COLAGEM DE PLANILHA
    Escopo exclusivo: Ações Condenatórias em Geral
    ===================================================================== */
-#composicaoAcoesGerais .cag-lote-actions {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    flex-wrap:wrap;
-}
-#composicaoAcoesGerais .cag-lote-actions-left {
-    display:flex;
-    align-items:center;
-    gap:10px;
-    flex-wrap:wrap;
-}
-#composicaoAcoesGerais .cag-btn-planilha {
-    background:#fff;
-    border-color:#93c5fd;
-    color:#1d4ed8;
-}
-#composicaoAcoesGerais .cag-btn-planilha:hover { background:#eff6ff; }
-
 .cag-import-modal {
     max-width:980px;
     max-height:90vh;
@@ -3790,18 +3691,7 @@
     .cag-import-modal { max-height:94vh; }
 }
 
-/* 2.0A — seleção tipo planilha e ajuda contextual */
-#composicaoAcoesGerais .cag-select-col { width: 42px; min-width:42px; text-align:center; cursor: crosshair; user-select:none; }
-#composicaoAcoesGerais tbody tr.cag-row-selected .cag-td { background:#dbeafe !important; }
-#composicaoAcoesGerais tbody tr.cag-row-selected .cag-cell-credito { background:#e0efff; }
-#composicaoAcoesGerais tbody tr.cag-row-selected .cag-cell-debito { background:#feecec; }
-#composicaoAcoesGerais .cag-select-all { cursor:pointer; }
-#composicaoAcoesGerais .cag-info-icon { border:0; background:transparent; color:#94a3b8; opacity:.6; cursor:pointer; font-size:13px; padding:1px 3px; line-height:1; }
-#composicaoAcoesGerais .cag-info-icon:hover { opacity:1; color:#475569; }
-#composicaoAcoesGerais .cag-th { position:relative; }
-#composicaoAcoesGerais .cag-info-col { position:absolute; top:5px; right:5px; z-index:2; }
-#composicaoAcoesGerais .cag-header-editor { padding-top:2px; }
-#composicaoAcoesGerais .cag-lote-head strong { display:flex; align-items:center; gap:3px; }
+/* 2.0A — ajuda contextual */
 .cag-tutorial-modal { max-height:88vh; overflow:auto; }
 .cag-tutorial-close { border:1px solid #cbd5e1; background:#fff; color:#64748b; width:32px; height:32px; border-radius:7px; font-size:22px; line-height:1; cursor:pointer; }
 .cag-tutorial-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -3818,16 +3708,6 @@
 .tabela-composicao-acoes-gerais-relatorio tbody tr:nth-child(even) td { background:#f1f5f9 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 .tabela-composicao-acoes-gerais-relatorio .num { text-align:right; }
 @media print { .secao-composicao-acoes-gerais-relatorio .tabela-composicao-acoes-gerais-relatorio th { background:#002b66 !important; color:#fff !important; } .secao-composicao-acoes-gerais-relatorio .tabela-composicao-acoes-gerais-relatorio tbody tr:nth-child(even) td { background:#f1f5f9 !important; } }
-
-/* Fase 2.0A — contexto do termo inicial na Guia 4 (Ações Condenatórias) */
-.cag-termo-panel{margin:0 0 12px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:center;font-size:12px;color:#475569}
-.cag-termo-panel.hidden{display:none}
-.cag-termo-main{display:flex;align-items:center;gap:8px;color:#0f172a}
-.cag-termo-label{text-transform:uppercase;font-weight:700;letter-spacing:.03em;font-size:11px;color:#334155}
-.cag-termo-main strong{font-size:13px;color:#0f3b75}
-.cag-termo-detail{grid-column:2}
-.cag-termo-warning{grid-column:1 / -1;margin-top:3px;padding-top:6px;border-top:1px solid #e2e8f0;color:#64748b}
-@media (max-width:700px){.cag-termo-panel{grid-template-columns:1fr}.cag-termo-detail{grid-column:1}}
 
 /* 2.0A — AJUSTE PONTUAL: cabeçalho do Resultado das Diferenças.
    Reduz a altura excessiva do cabeçalho quando a tabela possui benefícios

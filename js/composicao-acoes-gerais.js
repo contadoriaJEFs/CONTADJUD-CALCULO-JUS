@@ -163,20 +163,18 @@
                 <th class="cag-th cag-comp-col">Competência</th>
                 ${estado.colunas.map(col => `
                     <th class="cag-th cag-value-col">
-                        <button type="button" class="cag-info-icon cag-info-col" title="Como funciona esta coluna" aria-label="Como funciona esta coluna">ⓘ</button>
                         <div class="cag-header-editor">
-                            <input class="cag-column-name" data-col-id="${col.id}" value="${escapeHtml(col.nome)}" aria-label="Nome da coluna">
-                            <div class="cag-column-controls">
-                                <select class="cag-column-type" data-col-id="${col.id}" aria-label="Tipo da coluna">
-                                    <option value="credito" ${col.tipo === 'credito' ? 'selected' : ''}>Crédito (+)</option>
-                                    <option value="debito" ${col.tipo === 'debito' ? 'selected' : ''}>Débito (−)</option>
-                                </select>
-                                <button type="button" class="cag-remove-col" data-col-id="${col.id}" title="Excluir coluna">×</button>
-                            </div>
+                            <input class="cag-column-name" data-col-id="${col.id}" value="${escapeHtml(col.nome)}" title="Clique para mudar o nome da coluna" aria-label="Nome da coluna">
+                            <button type="button" class="cag-column-edit" title="Mudar o nome da coluna" aria-label="Mudar o nome da coluna">✎</button>
+                            <select class="cag-column-type" data-col-id="${col.id}" title="Crédito soma no total devido; débito subtrai" aria-label="Tipo da coluna">
+                                <option value="credito" ${col.tipo === 'credito' ? 'selected' : ''}>Crédito (+)</option>
+                                <option value="debito" ${col.tipo === 'debito' ? 'selected' : ''}>Débito (−)</option>
+                            </select>
+                            ${estado.colunas.length > 1 ? `<button type="button" class="cag-remove-col" data-col-id="${col.id}" title="Excluir coluna" aria-label="Excluir coluna">×</button>` : ''}
                         </div>
                     </th>`).join('')}
-                <th class="cag-th cag-row-actions-col">Ações</th>
-                <th class="cag-th cag-total-col">Total Devido</th>
+                <th class="cag-th cag-total-col">Total devido</th>
+                <th class="cag-th cag-row-actions-col"></th>
             </tr>`;
 
         tbody.innerHTML = estado.linhas.map((linha, idx) => `
@@ -191,10 +189,10 @@
                     <td class="cag-td cag-value-col">
                         <input class="cag-cell cag-valor ${col.tipo === 'debito' ? 'cag-cell-debito' : 'cag-cell-credito'}" inputmode="decimal" value="${escapeHtml(linha.valores?.[col.id] ?? '')}" placeholder="0,00" data-row="${idx}" data-col-id="${col.id}">
                     </td>`).join('')}
+                <td class="cag-td cag-total-col cag-total-cell">R$ ${formatarMoeda(valorLinha(linha))}</td>
                 <td class="cag-td cag-row-actions-col">
                     <button type="button" class="cag-remove-row" data-row="${idx}" title="Excluir esta competência" aria-label="Excluir esta competência">×</button>
                 </td>
-                <td class="cag-td cag-total-col cag-total-cell">R$ ${formatarMoeda(valorLinha(linha))}</td>
             </tr>`).join('');
 
         atualizarResumo();
@@ -206,7 +204,10 @@
         if (!el) return;
         const situacao = resumirSituacao();
         const preenchidas = estado.linhas.filter(l => l.competencia || estado.colunas.some(c => String(l.valores?.[c.id] ?? '').trim() !== '')).length;
-        el.textContent = `${preenchidas} competência(s) • ${estado.colunas.length}/6 colunas de composição • Total considerado: R$ ${formatarMoeda(situacao.considerada.total)}`;
+        el.textContent = `${preenchidas} competência(s) • ${estado.colunas.length}/6 colunas • Total considerado `;
+        const totalEl = document.createElement('strong');
+        totalEl.textContent = `R$ ${formatarMoeda(situacao.considerada.total)}`;
+        el.appendChild(totalEl);
 
         const motivos = [
             ['anterior', 'anterior(es) ao termo inicial'],
@@ -475,7 +476,6 @@
                     <label>De</label>
                     <input type="text" class="cag-lote-input cag-lote-de" placeholder="MM/AAAA" maxlength="7" value="${escapeHtml(faixa.de)}" data-lote-index="${idx}">
                 </div>
-                <span class="cag-lote-separador">até</span>
                 <div class="cag-lote-field cag-lote-periodo">
                     <label>Até</label>
                     <input type="text" class="cag-lote-input cag-lote-ate" placeholder="MM/AAAA" maxlength="7" value="${escapeHtml(faixa.ate)}" data-lote-index="${idx}">
@@ -487,7 +487,7 @@
                     </select>
                 </div>
                 <div class="cag-lote-field cag-lote-sinal">
-                    <label>Sinal da coluna</label>
+                    <label>Sinal</label>
                     <select class="cag-lote-input cag-lote-tipo" data-lote-index="${idx}">
                         <option value="credito" ${estado.colunas.find(c => c.id === faixa.colunaId)?.tipo !== 'debito' ? 'selected' : ''}>Crédito (+)</option>
                         <option value="debito" ${estado.colunas.find(c => c.id === faixa.colunaId)?.tipo === 'debito' ? 'selected' : ''}>Débito (−)</option>
@@ -920,13 +920,13 @@
         document.addEventListener('mouseup', () => { selecaoArrastando = false; }, { passive: true });
 
         container.addEventListener('click', e => {
-            const info = e.target.closest('.cag-info-icon');
-            if (info) { mostrarTutorial(); return; }
             const trSelecao = e.target.closest('tr[data-row-index]');
             if (trSelecao && !e.target.closest('input, select, button') && e.target.closest('.cag-select-col, .cag-comp-col')) {
                 selecionarLinhaPorClique(Number(trSelecao.dataset.rowIndex), e);
                 return;
             }
+            const btnNome = e.target.closest('.cag-column-edit');
+            if (btnNome) { btnNome.parentElement.querySelector('.cag-column-name').select(); return; }
             const btnCol = e.target.closest('.cag-remove-col');
             if (btnCol) removerColuna(btnCol.dataset.colId);
             const btnFaixa = e.target.closest('.cag-lote-remover');
