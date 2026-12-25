@@ -572,7 +572,8 @@ function onTipoAcaoChange() {
         msgOutros.classList.add('hidden');
     } else {
         blocoBeneficio.style.display = 'none';
-        msgOutros.classList.remove('hidden');
+        // As ações condenatórias já funcionam; só as tributárias seguem em construção.
+        msgOutros.classList.toggle('hidden', tipo === 'condenatoria');
     }
     // As Guias 2 e 3 e suas opções de relatório só existem para ações previdenciárias.
     if (typeof atualizarNavegacaoPorTipoAcao === 'function') {

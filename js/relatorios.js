@@ -41,6 +41,9 @@ function obterValorOriginalDevido(comp) {
 }
 
 function obterValorOriginalRecebido(comp, benId) {
+    // Valor calculado na Guia 4, que já considera o tratamento da DIP
+    const calculado = (window.valoresCalculadosRecebidos || {})[comp + '|' + benId];
+    if (calculado !== undefined) return calculado;
     // Recalcula o valor original do Benefício Recebido para a competência
     const mes = parseInt(comp.split('/')[0], 10);
     const ano = parseInt(comp.split('/')[1], 10);

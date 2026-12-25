@@ -498,11 +498,25 @@ function montarTabelaDiferencas() {
         acumuladores[ben.id] = 0;
     });
 
+    // Valores calculados dos recebidos, antes das edições manuais.
+    window.valoresCalculadosRecebidos = {};
+
     // Função auxiliar para obter o valor do 13º para um benefício e ano
     function obterValor13ParaBeneficio(ben, ano, memoria) {
         if (!ben.possuiAbono) return null;
+        // O 13º segue o tratamento da DIP escolhido na Guia 3:
+        // - inicio_dip: os avos contam da DIP, como as parcelas mensais;
+        // - acumular_atrasados e desde_dib: os avos contam da DIB.
+        let inicio13 = ben.dib;
+        if ((ben.tratamentoDip || 'inicio_dip') === 'inicio_dip' && ben.dip) {
+            const dataDib = parseDataProporcional30(ben.dib);
+            const dataDip = parseDataProporcional30(ben.dip);
+            if (dataDib && dataDip && compararDataProporcional30(dataDip, dataDib) > 0) {
+                inicio13 = ben.dip;
+            }
+        }
         const resultado13 = calcular13ParaAno({
-            dib: ben.dib,
+            dib: inicio13,
             dcb: ben.dcb || null,
             possuiAbono: ben.possuiAbono,
             rmi: ben.rmi,
@@ -704,6 +718,15 @@ function montarTabelaDiferencas() {
                     if (resultado13) {
                         valorFinal = resultado13.valor;
                     }
+                    // Acumular atrasados: o 13º dos anos anteriores ao da DIP
+                    // foi pago junto com os atrasados, no mês da DIP.
+                    if (ben.tratamentoDip === 'acumular_atrasados') {
+                        const dipParsed = ben.dip ? parseDataProporcional30(ben.dip) : null;
+                        if (dipParsed && ano < dipParsed.ano) {
+                            acumuladores[ben.id] += valorFinal;
+                            valorFinal = 0;
+                        }
+                    }
                 }
                 // Se não calcular, permanece 0
             } else {
@@ -720,6 +743,7 @@ function montarTabelaDiferencas() {
                         const fracaoDesdeDib = obterFracaoRecebidaDesdeDib(mes, ano, ben);
                         valorFinal = Math.round(valorIntegralRecebido * fracaoDesdeDib * 100) / 100;
                     } else {
+                        const compNum = converterCompetenciaParaNumero(comp);
                         const dipNum = converterCompetenciaParaNumero(dipParsed.mes + '/' + dipParsed.ano);
                         if (compNum < dipNum) {
                             valorFinal = 0;
@@ -727,7 +751,9 @@ function montarTabelaDiferencas() {
                             const valorDesdeDib = Math.round(valorIntegralRecebido * fracaoDesdeDib * 100) / 100;
                             acumuladores[ben.id] += valorDesdeDib;
                         } else if (compNum === dipNum) {
-                            acumuladores[ben.id] += valorIntegralRecebido;
+                            // Mês da DIP: conta desde a DIB, respeitando a DCB e o período analisado.
+                            const fracaoDesdeDib = obterFracaoRecebidaDesdeDib(mes, ano, ben);
+                            acumuladores[ben.id] += Math.round(valorIntegralRecebido * fracaoDesdeDib * 100) / 100;
                             valorFinal = Math.round(acumuladores[ben.id] * 100) / 100;
                         } else {
                             valorFinal = Math.round(valorIntegralRecebido * fracaoPadrao * 100) / 100;
@@ -743,9 +769,9 @@ function montarTabelaDiferencas() {
             // Valor calculado pela memória antes de considerar uma edição manual.
             // Este valor precisa ser preservado para que a comparação no blur
             // consiga identificar corretamente se a célula foi alterada.
-            const valorCalculadoOriginal = is13
-                ? Math.round(valorFinal * 100) / 100
-                : Math.round(valorIntegralRecebido * fracaoPadrao * 100) / 100;
+            // Já considera o tratamento da DIP e também serve ao relatório.
+            const valorCalculadoOriginal = Math.round(valorFinal * 100) / 100;
+            window.valoresCalculadosRecebidos[chaveCelula] = valorCalculadoOriginal;
 
             if (dadosDiferencas.celulasEditadas[chaveCelula] !== undefined) {
                 valorFinal = dadosDiferencas.celulasEditadas[chaveCelula];
@@ -996,6 +1022,13 @@ function editarCompetencia(comp) {
     }
 }
 
+// Depois de retirar as edições, a tabela é montada de novo pela mesma função
+// de sempre, e as Guias 5, 6 e 7 são recalculadas como em qualquer edição.
+function refazerDepoisDeRestaurar() {
+    montarTabelaDiferencas();
+    if (typeof agendarRecalculoGlobal === 'function') agendarRecalculoGlobal();
+}
+
 // =====================================================================
 // RESTAURAR COMPETÊNCIA (INDIVIDUAL)
 // =====================================================================
@@ -1013,70 +1046,7 @@ function restaurarCompetencia(comp) {
         }
     });
 
-    const tr = document.querySelector('tr[data-competencia="' + comp + '"]');
-    if (!tr) {
-        atualizarResumo();
-        return;
-    }
-
-    const tds = tr.querySelectorAll('td');
-    const mes = parseInt(comp.split('/')[0], 10);
-    const ano = parseInt(comp.split('/')[1], 10);
-    const is13 = comp.startsWith('13º/');
-
-    // Devido
-    let valorOriginal = 0;
-    if (is13) {
-        const beneficioDevido = {
-            dib: document.getElementById('dib').value,
-            dcb: document.getElementById('dcb')?.value || '',
-            possuiAbono: document.getElementById('possuiAbonoDevido').checked,
-            rmi: rmiDevida,
-            rmaFinal: rmiDevida,
-            memoria: window.memoriaEvolucaoDevida || []
-        };
-        const resultado13 = calcular13ParaAno(beneficioDevido, ano, window.memoriaEvolucaoDevida || []);
-        if (resultado13) valorOriginal = resultado13.valor;
-    } else {
-        const fracaoDevida = obterFracaoDevida(mes, ano);
-        const memoriaDevida = window.memoriaEvolucaoDevida || [];
-        const rmiDevida = parseFloat(document.getElementById('rmi').value.replace(/\./g, '').replace(',', '.')) || 0;
-        const valorIntegralDevido = obterValorIntegral(memoriaDevida, comp, rmiDevida);
-        valorOriginal = Math.round(valorIntegralDevido * fracaoDevida * 100) / 100;
-    }
-
-    const inputDevido = tds[1]?.querySelector('input');
-    if (inputDevido) {
-        inputDevido.value = formatarNumero(valorOriginal);
-        const tdDevido = tds[1];
-        if (tdDevido) tdDevido.classList.remove('celula-editada');
-    }
-
-    // Benefícios recebidos
-    const beneficiosRecebidos = coletarBeneficiosRecebidosSimplificado();
-    let idx = 0;
-    beneficiosRecebidos.forEach(ben => {
-        const td = tds[2 + idx];
-        if (!td) return;
-        const input = td.querySelector('input');
-        if (input) {
-            let valorOriginalRec = 0;
-            if (is13) {
-                const resultado13 = calcular13ParaAno(ben, ano, ben.memoria);
-                if (resultado13) valorOriginalRec = resultado13.valor;
-            } else {
-                const valorIntegralRecebido = obterValorIntegral(ben.memoria, comp, ben.rmi, ben.rmaFinal);
-                const fracaoPadrao = obterFracaoRecebida(mes, ano, ben);
-                valorOriginalRec = Math.round(valorIntegralRecebido * fracaoPadrao * 100) / 100;
-            }
-            input.value = formatarNumero(valorOriginalRec);
-            td.classList.remove('celula-editada');
-        }
-        idx++;
-    });
-
-    recalcularLinha(tr, beneficiosRecebidos);
-    atualizarResumo();
+    refazerDepoisDeRestaurar();
 }
 
 // =====================================================================
@@ -1091,72 +1061,7 @@ function restaurarTodasCompetencias() {
     dadosDiferencas.celulasEditadas = {};
     dadosDiferencas.justificativas = {};
 
-    const rows = document.querySelectorAll('#corpoDiferencas tr');
-    const beneficiosRecebidos = coletarBeneficiosRecebidosSimplificado();
-
-    rows.forEach(tr => {
-        const comp = tr.dataset.competencia;
-        if (!comp) return;
-        const tds = tr.querySelectorAll('td');
-        const mes = parseInt(comp.split('/')[0], 10);
-        const ano = parseInt(comp.split('/')[1], 10);
-        const is13 = comp.startsWith('13º/');
-
-        // Devido
-        let valorOriginal = 0;
-        if (is13) {
-            const beneficioDevido = {
-                dib: document.getElementById('dib').value,
-                dcb: document.getElementById('dcb')?.value || '',
-                possuiAbono: document.getElementById('possuiAbonoDevido').checked,
-                rmi: rmiDevida,
-                rmaFinal: rmiDevida,
-                memoria: window.memoriaEvolucaoDevida || []
-            };
-            const resultado13 = calcular13ParaAno(beneficioDevido, ano, window.memoriaEvolucaoDevida || []);
-            if (resultado13) valorOriginal = resultado13.valor;
-        } else {
-            const fracaoDevida = obterFracaoDevida(mes, ano);
-            const memoriaDevida = window.memoriaEvolucaoDevida || [];
-            const rmiDevida = parseFloat(document.getElementById('rmi').value.replace(/\./g, '').replace(',', '.')) || 0;
-            const valorIntegralDevido = obterValorIntegral(memoriaDevida, comp, rmiDevida);
-            valorOriginal = Math.round(valorIntegralDevido * fracaoDevida * 100) / 100;
-        }
-
-        const inputDevido = tds[1]?.querySelector('input');
-        if (inputDevido) {
-            inputDevido.value = formatarNumero(valorOriginal);
-            const tdDevido = tds[1];
-            if (tdDevido) tdDevido.classList.remove('celula-editada');
-        }
-
-        // Recebidos
-        let idx = 0;
-        beneficiosRecebidos.forEach(ben => {
-            const td = tds[2 + idx];
-            if (!td) return;
-            const input = td.querySelector('input');
-            if (input) {
-                let valorOriginalRec = 0;
-                if (is13) {
-                    const resultado13 = calcular13ParaAno(ben, ano, ben.memoria);
-                    if (resultado13) valorOriginalRec = resultado13.valor;
-                } else {
-                    const valorIntegralRecebido = obterValorIntegral(ben.memoria, comp, ben.rmi, ben.rmaFinal);
-                    const fracaoPadrao = obterFracaoRecebida(mes, ano, ben);
-                    valorOriginalRec = Math.round(valorIntegralRecebido * fracaoPadrao * 100) / 100;
-                }
-                input.value = formatarNumero(valorOriginalRec);
-                td.classList.remove('celula-editada');
-            }
-            idx++;
-        });
-
-        recalcularLinha(tr, beneficiosRecebidos);
-    });
-
-    atualizarResumo();
-    document.getElementById('blocoCompetenciasModificadas').classList.add('hidden');
+    refazerDepoisDeRestaurar();
 }
 
 // =====================================================================
