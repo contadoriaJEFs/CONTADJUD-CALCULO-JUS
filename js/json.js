@@ -63,6 +63,7 @@ function coletarDadosCaso() {
                 ? window.contadjusAcoesGerais.obterDados()
                 : null
         },
+        tributario: { termoSelic: document.getElementById('tributarioTermoSelic').value },
         atualizacao: {
             dataAtualizacao: document.getElementById('dataAtualizacao2').value,
             inicioJuros: document.getElementById('inicioJuros2').value,
@@ -285,6 +286,8 @@ function aplicarDadosCaso(dados) {
 
     document.getElementById('tipoAcao').value = ent.tipoAcao || 'previdenciaria';
     onTipoAcaoChange();
+    document.getElementById('tributarioTermoSelic').value =
+        ['ajuste', 'recolhimento'].includes(dados.tributario?.termoSelic) ? dados.tributario.termoSelic : 'competencia';
 
     document.getElementById('dataAjuizamento').value = datas.ajuizamento || '';
     if (typeof guia6SincronizarDataAjuizamento === 'function') {
@@ -508,6 +511,7 @@ function aplicarDadosCaso(dados) {
     window.parametrosCorrecaoAtual = params.correcao || null;
     window.parametrosJurosAtual = params.juros || null;
     window.parametrosSelicAtual = params.selic || null;
+    window.contadjusTributario?.garantirParametros();
 
     // Atualizar status visuais
     // Correção

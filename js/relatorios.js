@@ -388,7 +388,7 @@ function atualizarDisponibilidadeRelatoriosPorTipoAcao() {
     const opcaoDiferencas = document.getElementById('relatorioSelecionarDiferencas');
     const textoDiferencas = opcaoDiferencas?.closest('.relatorio-opcao')?.querySelector('strong');
     const descricaoDiferencas = opcaoDiferencas?.closest('.relatorio-opcao')?.querySelector('small');
-    if (tipo === 'condenatoria') {
+    if (tipoUsaComposicao(tipo)) {
         if (textoDiferencas) textoDiferencas.textContent = '4. Composição das Parcelas';
         if (descricaoDiferencas) descricaoDiferencas.textContent = 'Parcelas, créditos, débitos e Total Devido por competência';
     } else {
@@ -759,6 +759,8 @@ function montarCabecalhoRelatorioProfissional(modelo = 'padrao') {
     const dataCalculo = relatorioCampo('dataCalculo', relatorioCampo('dataAtualizacao', 'Não informado'));
     const subtituloRelatorio = (document.getElementById('tipoAcao')?.value || 'previdenciaria') === 'previdenciaria'
         ? 'Evolução Previdenciária — RGPS / INSS'
+        : document.getElementById('tipoAcao').value === 'tributaria'
+        ? 'Repetição de Indébito Tributário'
         : 'Demonstrativo de Cálculo Judicial';
 
     // Campos principais sempre aparecem; os demais, somente quando preenchidos na Guia 1.
@@ -801,7 +803,7 @@ function gerarResumoRelatorioProfissional({ temDiferencas, temAtualizacao, temRe
     const reais = v => `R$ ${relatorioValorMoeda(Number(v) || 0)}`;
 
     if (temDiferencas) {
-        const condenatoria = (document.getElementById('tipoAcao')?.value || '') === 'condenatoria' && window.contadjusAcoesGerais;
+        const condenatoria = tipoUsaComposicao() && window.contadjusAcoesGerais;
         const temLinhas = Array.from(document.querySelectorAll('#corpoDiferencas tr')).some(tr => tr.cells.length > 1);
         if (!condenatoria && temLinhas) {
             linhas.push(['Valor devido (nominal)', relatorioTextoCampo('totalDevido', 'R$ 0,00')]);
@@ -1043,7 +1045,7 @@ function gerarSecaoComposicaoAcoesGeraisRelatorioProfissional(continuaEmNovaPagi
             ['Colunas com dados', colunas.length]
         ])}
         ${rpDestaque('Total devido', `R$ ${fmt(total)}`)}
-        ${linhasDesconsideradas > 0 ? rpNota(`${linhasDesconsideradas} competência(s) anterior(es) ao termo inicial ou não reconhecida(s) foram desconsiderada(s) do resultado, embora permaneçam na composição para conferência.`) : ''}
+        ${linhasDesconsideradas > 0 ? rpNota(`${linhasDesconsideradas} competência(s) anterior(es) ao termo inicial ou não reconhecida(s) foram desconsiderada(s) do resultado, embora permaneçam na composição para conferência.`) : ''}${window.contadjusTributario?.temMoedaAntiga() ? rpNota('Os valores anteriores a 07/1994 estão na moeda da época. O total desta seção soma os números como foram digitados; a conversão para reais está no Resultado da Atualização.') : ''}
         <h3>COMPOSIÇÃO DAS PARCELAS</h3>
         ${rpTabela([
             { t: 'Comp.', tipo: 'txt' },
@@ -1054,7 +1056,7 @@ function gerarSecaoComposicaoAcoesGeraisRelatorioProfissional(continuaEmNovaPagi
 }
 
 function gerarSecaoDiferencasRelatorioProfissional(continuaEmNovaPagina = false) {
-    if ((document.getElementById('tipoAcao')?.value || '') === 'condenatoria' && window.contadjusAcoesGerais) {
+    if (tipoUsaComposicao() && window.contadjusAcoesGerais) {
         return gerarSecaoComposicaoAcoesGeraisRelatorioProfissional(continuaEmNovaPagina);
     }
     const titulo = 'Resultado das Diferenças';
@@ -1091,6 +1093,39 @@ function rpNumeroCompetencia(comp) {
     const partes = texto.split('/');
     if (texto.indexOf('13º') === 0) return (Number(partes[1]) || 0) * 100 + 13;
     return (Number(partes[1]) || 0) * 100 + (Number(partes[0]) || 0);
+}
+
+// Memória das ações tributárias: sem as colunas de juros quando não há juros.
+function gerarTabelaTributariaRelatorio(g5) {
+    const itens = g5.itens.slice().sort((a, b) => rpNumeroCompetencia(a.competencia) - rpNumeroCompetencia(b.competencia));
+    const temJuros = Number(g5.totalJuros) !== 0;
+    const total = i => i.valorCorrigido + i.valorJuros + i.valorSelic;
+    return rpTabela([
+        { t: 'Recolhimento', tipo: 'txt' }, { t: 'Valor original' }, { t: 'Coeficiente' }, { t: 'Vlr. corrigido' },
+        ...(temJuros ? [{ t: '% juros' }, { t: 'Juros' }] : []),
+        { t: 'Início SELIC' }, { t: '% SELIC' }, { t: 'SELIC' }, { t: 'Total', forte: true }
+    ], itens.map(i => [
+        i.competencia, i.moeda ? window.contadjusTributario.valorNaMoeda(i) : relatorioValorMoeda(i.diferenca),
+        rpNumeroBR(i.coeficiente, 8), relatorioValorMoeda(i.valorCorrigido),
+        ...(temJuros ? [formatarPercentualRelatorio(i.percentualJurosTotal), relatorioValorMoeda(i.valorJuros)] : []),
+        i.inicioSelicISO ? window.MotorTributario.paraBR(i.inicioSelicISO) : '-',
+        formatarPercentualRelatorio(i.percentualSelic), relatorioValorMoeda(i.valorSelic), relatorioValorMoeda(total(i))
+    ]), {
+        classe: 'rp-tabela-densa',
+        legenda: RP_VALORES_EM_REAIS,
+        total: ['TOTAIS', relatorioValorMoeda(g5.totalOriginal), '', relatorioValorMoeda(g5.totalCorrigido),
+            ...(temJuros ? ['', relatorioValorMoeda(g5.totalJuros)] : []),
+            '', '', relatorioValorMoeda(g5.totalSelic), relatorioValorMoeda(g5.totalCorrigido + g5.totalJuros + g5.totalSelic)]
+    });
+}
+
+function notaCriterioTributario(g5) {
+    const inicio = {
+        competencia: 'desde o próprio mês de cada parcela (percentual da linha desse mês na tabela de SELIC acumulada do CJF)',
+        recolhimento: 'do mês seguinte ao recolhimento',
+        ajuste: 'do mês seguinte ao prazo final de entrega da declaração de ajuste anual (no 13º, do mês seguinte à retenção)'
+    }[g5.termoSelic];
+    return rpNota(`Atualização pelo Manual de Cálculos da Justiça Federal (dezembro de 2026), itens 4.4.1.1 e 4.4.2. A SELIC é somada de forma simples, ${inicio} até o mês anterior ao da conta, com 1% no mês da conta, sem cumulação com juros de mora ou correção monetária.`);
 }
 
 function gerarTabelaAtualizacaoRelatorioProfissional() {
@@ -1200,6 +1235,7 @@ function gerarSecaoAtualizacaoRelatorioProfissional(continuaEmNovaPagina = false
     const totalCorrigido = Number(g5.totalCorrigido) || 0;
     const totalJuros = Number(g5.totalJuros) || 0;
     const totalSelic = Number(g5.totalSelic) || 0;
+    const tributaria = g5.parametrosCorrecao?.motor === 'tributario';
     const inicioJuros = relatorioCampo('inicioJuros2', relatorioCampo('inicioJuros'));
     // Os modelos predefinidos não nomeiam os juros separadamente; nesse caso o quadro de Critérios lista os períodos.
     const juros = nomeParametro(g5.parametrosJuros);
@@ -1208,7 +1244,7 @@ function gerarSecaoAtualizacaoRelatorioProfissional(continuaEmNovaPagina = false
         ${rpCartoes([
             ['Data de atualização', g5.dataAtualizacao || relatorioCampo('dataAtualizacao', '-')],
             ['Competências', g5.itens.length],
-            inicioJuros && ['Início dos juros', inicioJuros],
+            inicioJuros && [tributaria ? 'Trânsito em julgado' : 'Início dos juros', inicioJuros],
             [juros ? 'Correção monetária' : 'Critério de atualização', nomeParametro(g5.parametrosCorrecao) || '-'],
             juros && ['Juros', juros]
         ])}
@@ -1218,9 +1254,9 @@ function gerarSecaoAtualizacaoRelatorioProfissional(continuaEmNovaPagina = false
             ['SELIC', `R$ ${relatorioValorMoeda(totalSelic)}`],
             ['Total geral atualizado', `R$ ${relatorioValorMoeda(totalCorrigido + totalJuros + totalSelic)}`]
         ])}
-        ${gerarCriteriosAtualizacaoRelatorio(g5)}
+        ${tributaria ? notaCriterioTributario(g5) : ''}${gerarCriteriosAtualizacaoRelatorio(g5)}
         <h3>MEMÓRIA DA ATUALIZAÇÃO</h3>
-        ${gerarTabelaAtualizacaoRelatorioProfissional()}`, continuaEmNovaPagina);
+        ${tributaria ? gerarTabelaTributariaRelatorio(g5) : gerarTabelaAtualizacaoRelatorioProfissional()}`, continuaEmNovaPagina);
 }
 
 

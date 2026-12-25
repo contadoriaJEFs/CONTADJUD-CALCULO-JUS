@@ -3,6 +3,11 @@
 // Isolado do motor previdenciário.
 // =====================================================================
 
+// Tipos de ação que preenchem a Guia 4 pela composição das parcelas.
+function tipoUsaComposicao(tipo = document.getElementById('tipoAcao')?.value) {
+    return tipo === 'condenatoria' || tipo === 'tributaria';
+}
+
 (function () {
     const MAX_COLUNAS = 6;
     let estado = {
@@ -92,7 +97,7 @@
     }
 
     function acompanharTermoSemPrescricao() {
-        if (document.getElementById('tipoAcao')?.value !== 'condenatoria') return;
+        if (!tipoUsaComposicao()) return;
         if (document.getElementById('aplicarPrescricao')?.value !== 'nao') return;
         if (typeof calcularTermoInicial === 'function') calcularTermoInicial();
     }
@@ -115,7 +120,7 @@
         const painel = document.getElementById('cagTermoInicialPainel');
         if (!painel) return;
         const info = obterTermoInicialInfo();
-        if (info.tipo !== 'condenatoria') {
+        if (!tipoUsaComposicao(info.tipo)) {
             painel.classList.add('hidden');
             return;
         }
@@ -160,7 +165,7 @@
                 <th class="cag-th cag-select-col" title="Selecionar todas as competências">
                     <input type="checkbox" class="cag-select-all" ${todasSelecionadas ? 'checked' : ''} aria-label="Selecionar todas as competências">
                 </th>
-                <th class="cag-th cag-comp-col">Competência</th>
+                <th class="cag-th cag-comp-col">${document.getElementById('tipoAcao')?.value === 'tributaria' ? 'Mês do recolhimento' : 'Competência'}</th>
                 ${estado.colunas.map(col => `
                     <th class="cag-th cag-value-col">
                         <div class="cag-header-editor">
@@ -1033,7 +1038,7 @@
 // Ponte de navegação da Guia 4. Mantém o motor previdenciário intacto.
 function atualizarModoGuia4AcoesGerais() {
     const tipo = document.getElementById('tipoAcao')?.value || 'previdenciaria';
-    const geral = tipo === 'condenatoria';
+    const geral = tipoUsaComposicao(tipo);
     const novo = document.getElementById('composicaoAcoesGerais');
     if (!novo) return;
 

@@ -56,7 +56,7 @@ function recalcularTudoAutomaticamente() {
     var rmi = document.getElementById('rmi')?.value?.trim() || '';
     var dataFinal = document.getElementById('dataFinal')?.value?.trim() || '';
     var tipoAcao = document.getElementById('tipoAcao')?.value || '';
-    if (tipoAcao === 'condenatoria') {
+    if (tipoUsaComposicao(tipoAcao)) {
         recalcularCondenatoria();
         return;
     }
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('contadjus:guia4-composicao-alterada', agendarRecalculoGlobal);
     // Calcular na Guia 5 atualiza a Guia 6 e o requisitório já calculados.
     document.getElementById('btnCalcularAtualizacao')?.addEventListener('click', () => {
-        if (document.getElementById('tipoAcao')?.value === 'condenatoria') agendarRecalculoGlobal();
+        if (tipoUsaComposicao()) agendarRecalculoGlobal();
     });
 
     // Navegação
@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded', function() {
         'dib', 'rmi', 'dataFinal', 'dataAjuizamento', 'dataAtualizacao',
         'inicioJuros', 'possuiAbonoDevido', 'incluir13FinalAberto',
         'tipoBeneficio', 'baseadoSalarioMinimoDevido', 'percentualDesdobramento',
-        'adicionalRenda', 'adicionalPercentual', 'dibAnterior'
+        'adicionalRenda', 'adicionalPercentual', 'dibAnterior', 'tributarioTermoSelic'
     ].forEach(function(id) {
         var el = document.getElementById(id);
         if (!el) return;
@@ -629,14 +629,10 @@ function onTipoAcaoChange() {
     // Caso novo ou recém-aberto: nada foi calculado ainda.
     if (!window.resultadosAtualizacao) condenatoriaCalculada = { atualizacao: false, demanda: false };
     const blocoBeneficio = document.getElementById('blocoBeneficio');
-    const msgOutros = document.getElementById('msgOutrosTipos');
     if (tipo === 'previdenciaria') {
         blocoBeneficio.style.display = 'block';
-        msgOutros.classList.add('hidden');
     } else {
         blocoBeneficio.style.display = 'none';
-        // As ações condenatórias já funcionam; só as tributárias seguem em construção.
-        msgOutros.classList.toggle('hidden', tipo === 'condenatoria');
     }
     // As Guias 2 e 3 e suas opções de relatório só existem para ações previdenciárias.
     if (typeof atualizarNavegacaoPorTipoAcao === 'function') {
@@ -655,6 +651,7 @@ function onTipoAcaoChange() {
             rodapeContextual.textContent = 'Evolução histórica do RGPS desde 07/1994 • Base de índices atualizada até 2026';
         }
     }
+    window.contadjusTributario?.aoMudarTipo();
     // O termo inicial automático muda de fundamento conforme o tipo de ação.
     if (!termoInicialManual) {
         calcularTermoInicial();
@@ -801,7 +798,7 @@ function calcularTermoInicial() {
     // Se a prescrição não for aplicada, o termo acompanha a primeira
     // competência informada na Guia 4, para nenhuma parcela ficar de fora; o
     // cadeado continua permitindo ajuste para situações específicas.
-    if (tipo === 'condenatoria' && !aplicarPrescricao) {
+    if (tipoUsaComposicao(tipo) && !aplicarPrescricao) {
         definirTermoInicial(window.contadjusAcoesGerais?.primeiraCompetencia() || '', 'automatico');
         const textoSem = 'Sem prescrição: o termo acompanha a primeira competência informada na Guia 4.';
         ['statusTermoPrincipal', 'statusTermoBeneficio'].forEach(id => {
@@ -810,7 +807,7 @@ function calcularTermoInicial() {
         });
         return;
     }
-    if (tipo === 'condenatoria') {
+    if (tipoUsaComposicao(tipo)) {
         const strAjuizamento = document.getElementById('dataAjuizamento')?.value || '';
         const ajuizamentoObj = parseDataFlexivel(strAjuizamento, true);
         if (!ajuizamentoObj) return;
