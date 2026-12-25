@@ -102,7 +102,14 @@
                 return { numero: Number(linha.getAttribute('r')) || i + 1, celulas };
             }));
         }
-        return { abas, base1904 };
+        // Data em que o arquivo foi salvo, para quando o formulário não traz a de preenchimento.
+        let salvoEm = '';
+        try {
+            const propriedades = await ler('docProps/core.xml');
+            const d = new Date(propriedades ? tags(propriedades, 'modified')[0]?.textContent : NaN);
+            if (!isNaN(d)) salvoEm = dataBR({ dia: d.getDate(), mes: d.getMonth() + 1, ano: d.getFullYear() });
+        } catch (e) { /* o arquivo não informa */ }
+        return { abas, base1904, salvoEm };
     }
 
     const semAcento = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -116,11 +123,14 @@
             for (const linha of linhas) {
                 const colunas = Object.entries(linha.celulas).filter(([, v]) => CAMPO_POR_ROTULO.has(chaveRotulo(v)));
                 if (colunas.length < 5) continue;
+                // Formulário on-line: a data da resposta é a de preenchimento.
+                const carimbo = Object.keys(linha.celulas).find(c => /^(carimbodedatahora|timestamp)$/.test(chaveRotulo(linha.celulas[c])));
                 return linhas.filter(l => l.numero > linha.numero && colunas.some(([c]) => c in l.celulas)).map(l => {
                     const brutos = {};
                     colunas.forEach(([c, rotulo]) => {
                         if (c in l.celulas) brutos[CAMPO_POR_ROTULO.get(chaveRotulo(rotulo)).id] = l.celulas[c];
                     });
+                    if (carimbo in l.celulas && !('preenchimento' in brutos)) brutos.preenchimento = l.celulas[carimbo];
                     return brutos;
                 });
             }
@@ -304,6 +314,11 @@
         if (val('cpf') && !cpfValido(val('cpf'))) avisar('cpf', 'Os números verificadores não conferem. Veja se o CPF está certo.');
         if (antes('citacao', 'ajuizamento')) avisar('citacao', 'É anterior ao ajuizamento. Confira as duas datas.');
         if (antes('ajuizamento', 'dib')) avisar('dib', 'É posterior ao ajuizamento. Confira.');
+        if (!('preenchimento' in brutos)) {
+            avisar('preenchimento', salvoEm
+                ? `Não foi informada. O relatório vai mostrar a data em que a planilha foi salva, ${salvoEm}.`
+                : 'Não foi informada. O relatório vai dizer que os dados vieram de formulário, sem a data.');
+        }
         if (!('processo' in brutos)) avisar('processo', 'Não foi informado. O cálculo sai sem o número.');
         if (val('transformado') && !('dibAnterior' in brutos)) erro('dibAnterior', 'Falta preencher, porque a resposta anterior foi Sim.');
         if (!val('transformado') && val('dibAnterior')) erro('transformado', 'Há DIB do benefício anterior, mas a resposta não é Sim.');
@@ -351,6 +366,9 @@
             autor: v('autor'), cpf: v('cpf') || '', numero: v('processo') || '',
             vara: v('vara') || '', varaOrigem: v('varaOrigem') || '', valorCausa: v('valorCausa') || ''
         });
+        dados.origemFormulario = v('preenchimento')
+            ? { data: data('preenchimento'), fonte: 'preenchimento' }
+            : { data: salvoEm, fonte: 'arquivo' };
         dados.entradas.tipoAcao = 'previdenciaria';
         Object.assign(dados.entradas.datas, { ajuizamento: data('ajuizamento'), atualizacao, inicioJuros });
         Object.assign(dados.entradas.prescricao, { termoInicial: '', termoInicialManual: false });
@@ -423,7 +441,7 @@
 
     // -------------------------------- Tela ------------------------------
 
-    let respostas = [], base1904 = false, conferencia = null, nomeArquivo = '', leitura = 0;
+    let respostas = [], base1904 = false, salvoEm = '', conferencia = null, nomeArquivo = '', leitura = 0;
 
     function criar(tag, classe, texto) {
         const el = document.createElement(tag);
@@ -483,6 +501,7 @@
             if (!achadas.length) throw new Error('O formulário está em branco.');
             respostas = achadas;
             base1904 = planilha.base1904;
+            salvoEm = planilha.salvoEm;
             nomeArquivo = arquivo.name;
             const lista = porId('crPessoa');
             lista.textContent = '';
@@ -527,7 +546,7 @@
             item('Requisitório', !limite ? 'A conferir na Guia 7' : ren.totalAposAcordo <= limite ? 'Cabe em RPV' : 'Acima de 60 salários: RPV ou precatório');
             item('Total após renúncia', formatarMoeda(ren.totalAposRenuncia), true);
         }
-        porId('crCaso').textContent = [porId('autor').value, porId('processo').value].filter(Boolean).join(' · ');
+        porId('crCaso').textContent = [porId('autor').value, porId('processo').value, relatorioOrigemDosDados()].filter(Boolean).join(' · ');
         porId('crResultado').hidden = false;
     }
 

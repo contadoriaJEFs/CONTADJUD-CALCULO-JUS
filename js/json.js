@@ -49,6 +49,7 @@ function coletarDadosCaso() {
                 incluir13FinalAberto: document.getElementById('incluir13FinalAberto').checked
             }
         },
+        origemFormulario: window.contadjusOrigemFormulario || null,
         evolucaoDevida: {},
         beneficiosRecebidos: coletarBeneficiosRecebidos(),
         diferencas: {
@@ -254,7 +255,16 @@ function religarCelulasEditadas(celulas, idsSalvos) {
 // Usado por importarCaso() e pelo rascunho automático (fim do arquivo).
 // =====================================================================
 
+// Caso preenchido pela planilha do Cálculo Rápido (B131): { data, fonte }.
+// fonte: 'preenchimento' (informada no formulário) ou 'arquivo' (quando a planilha foi salva).
+function lerOrigemFormulario(origem) {
+    if (!origem || typeof origem !== 'object') return null;
+    const data = /^\d{2}\/\d{2}\/\d{4}$/.test(origem.data) ? origem.data : '';
+    return { data, fonte: origem.fonte === 'arquivo' ? 'arquivo' : 'preenchimento' };
+}
+
 function aplicarDadosCaso(dados) {
+    window.contadjusOrigemFormulario = lerOrigemFormulario(dados.origemFormulario);
     const ent = dados.entradas || {};
     const proc = ent.processo || {};
     const datas = ent.datas || {};
@@ -709,7 +719,8 @@ function limparCaso() {
         'memoriaEvolucaoDevida', 'diferencasAtualizacaoAtual', 'resultadosAtualizacao',
         'parametrosCorrecaoAtual', 'parametrosJurosAtual', 'parametrosSelicAtual',
         'resultadosAjuizamentoAtualizacao', 'resultadoAjuizamento',
-        'resultadoAtualizacaoRenuncia', 'ultimoDetalhamentoAteSentenca'
+        'resultadoAtualizacaoRenuncia', 'ultimoDetalhamentoAteSentenca',
+        'contadjusOrigemFormulario'
     ].forEach(nome => { window[nome] = null; });
     window.estadoRequisitorio = JSON.parse(telaOriginal.requisitorio);
     window.parametrosFormacaoDemanda = JSON.parse(telaOriginal.formacaoDemanda);

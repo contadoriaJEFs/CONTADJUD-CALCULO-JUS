@@ -6,6 +6,7 @@ window.FORMULARIO_CALCULO_RAPIDO = {
   "limiteRecebidos": 3,
   "secoes": [
     { "titulo": "1. Dados do processo", "campos": [
+      { "id": "preenchimento", "rotulo": "Data do preenchimento deste formulário", "tipo": "data", "dica": "Dia em que você preencheu. Exemplo: 20/12/2026" },
       { "id": "autor", "rotulo": "Nome completo do autor", "tipo": "texto", "obrigatorio": true, "dica": "Como está no processo." },
       { "id": "cpf", "rotulo": "CPF do autor", "tipo": "cpf", "dica": "Exemplo: 123.456.789-09" },
       { "id": "processo", "rotulo": "Número do processo", "tipo": "texto", "dica": "Exemplo: 0001234-56.2022.4.05.8300" },

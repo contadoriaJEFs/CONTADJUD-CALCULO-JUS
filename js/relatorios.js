@@ -742,6 +742,16 @@ function rpTabela(colunas, linhas, { total = null, classe = '', legenda = '' } =
 
 const RP_VALORES_EM_REAIS = 'Valores em reais (R$).';
 
+// Informa quando o caso foi preenchido pela planilha do Cálculo Rápido.
+function relatorioOrigemDosDados() {
+    const origem = window.contadjusOrigemFormulario;
+    if (!origem) return '';
+    if (!origem.data) return 'Formulário (data de preenchimento não informada)';
+    return origem.fonte === 'arquivo'
+        ? `Formulário salvo em ${origem.data} (data de preenchimento não informada)`
+        : `Formulário preenchido em ${origem.data}`;
+}
+
 function montarCabecalhoRelatorioProfissional(modelo = 'padrao') {
     const dataCalculo = relatorioCampo('dataCalculo', relatorioCampo('dataAtualizacao', 'Não informado'));
     const subtituloRelatorio = (document.getElementById('tipoAcao')?.value || 'previdenciaria') === 'previdenciaria'
@@ -755,7 +765,8 @@ function montarCabecalhoRelatorioProfissional(modelo = 'padrao') {
         ['Nome da parte', relatorioCampo('autor', 'Não informado')],
         ['Nome do réu', relatorioCampo('reu', 'Não informado')],
         ['Data do ajuizamento', relatorioCampo('dataAjuizamento')],
-        ['Data do cálculo', dataCalculo]
+        ['Data do cálculo', dataCalculo],
+        ['Origem dos dados', relatorioOrigemDosDados()]
     ].filter(([, valor]) => valor);
 
     const marca = modelo !== 'padrao'
